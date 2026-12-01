@@ -16,22 +16,18 @@ navbar:
     right: [search, github]
 
 articles:
-  - title: Cost-effectiveness analysis
-    navbar: Cost-effectiveness analysis
+  - title: Analyzing a decision model
+    navbar: Analyzing a decision model
+    desc: >
+      Start with "Get started", then read these in order.
     contents:
       - basic_cea
-  - title: Probabilistic sensitivity analysis
-    navbar: Probabilistic sensitivity analysis
-    contents:
       - psa_analysis
-      - psa_generation
-  - title: Value of information
-    navbar: Value of information
-    contents:
       - voi
-  - title: Deterministic sensitivity analysis
-    navbar: Deterministic sensitivity analysis
+  - title: Generating sensitivity analyses from your model
+    navbar: Generating sensitivity analyses from your model
     contents:
+      - psa_generation
       - dsa_generation
 
 reference:

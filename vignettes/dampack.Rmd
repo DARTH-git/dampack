@@ -1,0 +1,122 @@
+---
+title: "Get started with dampack"
+author: "Fernando Alarid-Escudero, Greg Knowlton, Eva Enns, and the DARTH Team"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Get started with dampack}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  fig.align = "center"
+)
+```
+
+`dampack` analyzes and visualizes the results of decision-analytic models: cost-effectiveness analysis (CEA), probabilistic and deterministic sensitivity analysis, and value of information (VOI) analysis. This vignette takes about five minutes. It goes from the output of a probabilistic sensitivity analysis (PSA) to the incremental cost-effectiveness ratios (ICERs), the cost-effectiveness acceptability and expected loss curves, and the expected value of perfect information (EVPI). Each step is covered in more depth in the vignettes listed at the end.
+
+By the end of this vignette, you will be able to:
+
+- build a `psa` object from the costs, effects, and parameter values of a PSA;
+- calculate and plot the ICERs of a set of strategies;
+- describe decision uncertainty with cost-effectiveness acceptability curves and expected loss curves; and
+- calculate the EVPI.
+
+## The data: a PSA of three cancer treatments
+
+`cancer_psa_data` contains the output of a PSA of an illustrative model comparing three treatments for cancer: chemotherapy (`"Chemo"`), radiation (`"Radio"`), and surgery (`"Surgery"`). For each of 10,000 PSA samples, it has the cost and the effectiveness, in quality-adjusted life-years (QALYs), of each strategy, and the values of the eight model parameters drawn in that sample (see `?cancer_psa_data`). Your own model's PSA can be organized the same way, or generated with `dampack` as shown in `vignette("psa_generation", package = "dampack")`.
+
+`make_psa_obj()` combines them into a `psa` object, the input of most `dampack` functions.
+
+```{r}
+library(dampack)
+data("cancer_psa_data")
+
+l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
+                      effectiveness = cancer_psa_data$effectiveness,
+                      parameters = cancer_psa_data$parameters,
+                      strategies = cancer_psa_data$strategies,
+                      currency = "$")
+```
+
+## Cost-effectiveness analysis
+
+A CEA compares strategies by their expected costs and effects. `summary()` gives the mean cost and effectiveness of each strategy over the PSA samples.
+
+```{r}
+df_ce <- summary(l_psa)
+df_ce
+```
+
+`calculate_icers()` then orders the strategies by cost and removes the dominated ones. A strategy is *dominated* (`"D"`) if another strategy is less costly and more effective, and *extendedly dominated* (`"ED"`) if a combination of two other strategies would be. Each remaining, non-dominated (`"ND"`) strategy $i$ is compared with the next less costly non-dominated strategy $j$ with the ICER
+
+$$\text{ICER}_{i} = \frac{C_i - C_j}{E_i - E_j},$$
+
+the additional cost per additional QALY.
+
+```{r}
+df_icers <- calculate_icers(cost = df_ce$meanCost,
+                            effect = df_ce$meanEffect,
+                            strategies = df_ce$Strategy)
+df_icers
+plot(df_icers)
+```
+
+Surgery is extendedly dominated. Chemotherapy gains `r round(df_icers$Inc_Effect[2], 2)` QALYs compared with radiation at an additional cost of `r format(round(df_icers$Inc_Cost[2]), big.mark = ",")` dollars, an ICER of `r format(round(df_icers$ICER[2]), big.mark = ",")` dollars per QALY. Chemotherapy is the optimal strategy when the willingness to pay (WTP) for a QALY is above its ICER. `vignette("basic_cea", package = "dampack")` covers ICERs in detail, and how to compare every strategy with a reference strategy.
+
+## Decision uncertainty
+
+The ICERs use only the mean costs and effects. The PSA samples show how uncertain they are: on the cost-effectiveness plane, each point is the cost and effectiveness of a strategy in one PSA sample.
+
+```{r}
+plot(l_psa)
+```
+
+The net monetary benefit (NMB) of a strategy with effectiveness $E$ and cost $C$ at a willingness to pay $\lambda$ is $\text{NMB} = \lambda E - C$, so the optimal strategy is the one with the highest expected NMB. The cost-effectiveness acceptability curves (CEACs) show, at each WTP, the proportion of PSA samples in which each strategy has the highest NMB. The cost-effectiveness acceptability frontier (the squares) marks the optimal strategy at each WTP.
+
+```{r}
+v_wtp <- seq(0, 200000, by = 10000)
+ceac_cancer <- ceac(l_psa, wtp = v_wtp)
+plot(ceac_cancer)
+summary(ceac_cancer)
+```
+
+The optimal strategy is not always the one most likely to be cost-effective. At a WTP of 40,000 to 50,000 dollars per QALY, surgery has the highest probability of being cost-effective, but chemotherapy, which has the highest expected NMB, is optimal.
+
+The expected loss curves show how much NMB, on average, would be lost by choosing each strategy instead of the one that is best in each PSA sample. The optimal strategy has the lowest expected loss. Unlike the CEAC, they account for the size of the loss, not only how often it occurs.
+
+```{r}
+elc_cancer <- calc_exp_loss(l_psa, wtp = v_wtp)
+plot(elc_cancer)
+```
+
+`vignette("psa_analysis", package = "dampack")` covers these analyses, and one- and two-way sensitivity analyses on the PSA, in detail.
+
+## Value of information
+
+If the uncertainty could be resolved before deciding, the best strategy could be chosen for every PSA sample. The expected value of perfect information (EVPI) is the expected gain from doing so,
+
+$$\text{EVPI} = E_\theta\left[\max_d \text{NMB}_d(\theta)\right] - \max_d E_\theta\left[\text{NMB}_d(\theta)\right],$$
+
+where $\theta$ are the model parameters and $d$ the strategies. It equals the expected loss of the optimal strategy, and it is an upper bound on the value of any further research.
+
+```{r}
+evpi_cancer <- calc_evpi(l_psa, wtp = v_wtp)
+plot(evpi_cancer)
+```
+
+The EVPI is per person. Multiplied by the size of the population that would benefit from the decision, it gives the most that research to reduce the uncertainty would be worth. `vignette("voi", package = "dampack")` shows how to calculate the value of information on subsets of the parameters (EVPPI) and of a study of a given sample size (EVSI).
+
+## Where to go next
+
+- `vignette("basic_cea", package = "dampack")`: cost-effectiveness analysis and ICERs, from deterministic results and from a PSA.
+- `vignette("psa_analysis", package = "dampack")`: the `psa` object, CEACs, expected loss curves, and sensitivity analyses on the PSA.
+- `vignette("voi", package = "dampack")`: EVPI, EVPPI, and EVSI.
+- `vignette("psa_generation", package = "dampack")`: generating a PSA from your own model.
+- `vignette("dsa_generation", package = "dampack")`: one- and two-way deterministic sensitivity analyses of your own model.

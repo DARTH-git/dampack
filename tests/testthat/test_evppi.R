@@ -135,3 +135,18 @@ test_that("EVSI of three parameters applies each sample size to its own paramete
   expect_equal(evsi_ac$df_evsi$EVSI, evppi, tolerance = 0.02)
   expect_lt(evsi_a$df_evsi$EVSI, 0.1 * evppi)
 })
+
+test_that("calc_evppi() returns a dampack_evppi that still inherits from evppi", {
+  evppi <- calc_evppi(psa_k, wtp = c(5e4, 1e5), params = "pFailChemo", progress = FALSE)
+  expect_s3_class(evppi, c("dampack_evppi", "evppi"), exact = TRUE)
+  expect_s3_class(plot(evppi), "ggplot")
+})
+
+test_that("plot() reaches dampack's method after voi and BCEA register plot.evppi()", {
+  skip_if_not_installed("BCEA")
+  evppi <- calc_evppi(psa_k, wtp = c(5e4, 1e5), params = "pFailChemo", progress = FALSE)
+  # BCEA imports voi; both register a plot.evppi() method when their namespaces load
+  suppressMessages(loadNamespace("BCEA"))
+  expect_s3_class(plot(evppi), "ggplot")
+  expect_equal(ggplot2::layer_data(plot(evppi), 1)$y, evppi$df_evppi$EVPPI)
+})

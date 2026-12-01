@@ -34,6 +34,7 @@
 
 ## Bug fixes
 
+- `plot()` on the result of `calc_evppi()` no longer fails with "argument is of length zero" once the voi or BCEA package is loaded (BCEA loads voi, and `psa_to_bcea()` loads BCEA). Both packages register a `plot.evppi()` method that replaced dampack's. `calc_evppi()` now returns an object of class `"dampack_evppi"`, which still inherits from `"evppi"`, and its plot method is `plot.dampack_evppi()`; `?plot.evppi` still finds its help page. EVPPI objects saved with an earlier version of dampack keep only the class `"evppi"`; recompute them, or add the class with `class(x) <- c("dampack_evppi", "evppi")`, to plot them.
 - The `calc_evsi()` help page now describes the Gaussian approximation method in a Details section, and calls `n0` the effective prior sample size (the number of observations that the current information about a parameter is worth) instead of the initial sample size, with how to obtain it from conjugate priors. The title of Jalal and Alarid-Escudero (2018) is corrected in the `calc_evppi()` help page and the value of information vignette (#270).
 - EVPPI and EVSI computed from net health benefit (`outcome = "nhb"`) are in health units, and their plots are now labeled with `effect_units` (e.g., "EVSI (QALY)") instead of a currency (#203).
 - `plot.psa(ref_str = )` now works when there are only two strategies; it used to fail with "'dims' cannot be of length 0" (#209).

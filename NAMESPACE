@@ -2,8 +2,8 @@
 
 S3method(plot,ce_ref)
 S3method(plot,ceac)
+S3method(plot,dampack_evppi)
 S3method(plot,evpi)
-S3method(plot,evppi)
 S3method(plot,evsi)
 S3method(plot,exp_loss)
 S3method(plot,icers)

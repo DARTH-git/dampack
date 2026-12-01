@@ -68,6 +68,7 @@
 - Fixed a pointer in the PSA vignette to a vignette that no longer exists (#168).
 - `citation("dampack")` now returns a single, current entry built from the package's DESCRIPTION; it used to also return a stale entry for version 1.0.1 (#213).
 - The author list is updated for 1.1.0: David U. Garibay-Treviño becomes an author, Eline Krijkamp, Petros Pechlivanoglou and Hawre Jalal join as authors, Szu-Yu Zoe Kao and Michael Fairley are listed as contributors, and the three NIH institutes that funded dampack are listed as funders with their award numbers (#213).
+- The author list of darthgroup members was not correct and updated. In addition, we reorganized the readme and citation.(#283)
 
 # dampack 1.0.2.1000
 

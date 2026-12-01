@@ -17,6 +17,7 @@
 - Added `cancer_psa_data`, PSA output from an illustrative model of three cancer treatments (chemotherapy, radiation, surgery). It is now the example dataset used throughout the examples, tests, and vignettes.
 - Added `df_example_psa_elc`, a de-identified six-strategy PSA sample whose cost-effectiveness frontier switches optimal strategy three times. It is useful for exercising CEAC and expected loss curve functions, which behave differently when the frontier switches more than once (#180).
 - Added a package overview help page, `?dampack` (#150).
+- The deterministic sensitivity analysis vignette (`vignette("dsa_generation")`) shows a tornado diagram of the one-way analysis with `owsa_tornado()`, comparing two strategies with `select_str`, and explains how to read it (#185).
 
 ## Superseded
 
@@ -35,6 +36,7 @@
 ## Bug fixes
 
 - `plot()` on the result of `calc_evppi()` no longer fails with "argument is of length zero" once the voi or BCEA package is loaded (BCEA loads voi, and `psa_to_bcea()` loads BCEA). Both packages register a `plot.evppi()` method that replaced dampack's. `calc_evppi()` now returns an object of class `"dampack_evppi"`, which still inherits from `"evppi"`, and its plot method is `plot.dampack_evppi()`; `?plot.evppi` still finds its help page. EVPPI objects saved with an earlier version of dampack keep only the class `"evppi"`; recompute them, or add the class with `class(x) <- c("dampack_evppi", "evppi")`, to plot them.
+- `owsa()` and `twsa()` now use `effectiveness` when a `psa` or DSA object also has an `other_outcome`. They used to replace `effectiveness` with `other_outcome` whenever it was present, so `outcome = "eff"` returned the other outcome, and `"nmb"`, `"nhb"` and the losses combined the costs with it. `other_outcome` is still used when there is no `effectiveness`, as in the objects returned by `run_psa()`, `run_owsa_det()` and `run_twsa_det()`. Thanks to Chen-Yang Su for reporting and fixing it (@chenyangsu, #273, #274).
 - The `calc_evsi()` help page now describes the Gaussian approximation method in a Details section, and calls `n0` the effective prior sample size (the number of observations that the current information about a parameter is worth) instead of the initial sample size, with how to obtain it from conjugate priors. The title of Jalal and Alarid-Escudero (2018) is corrected in the `calc_evppi()` help page and the value of information vignette (#270).
 - EVPPI and EVSI computed from net health benefit (`outcome = "nhb"`) are in health units, and their plots are now labeled with `effect_units` (e.g., "EVSI (QALY)") instead of a currency (#203).
 - `plot.psa(ref_str = )` now works when there are only two strategies; it used to fail with "'dims' cannot be of length 0" (#209).

@@ -93,6 +93,10 @@ Installing from GitHub on macOS with a non-US locale may fail with
 Running `defaults write org.R-project.R force.LANG en_US.UTF-8` in the
 terminal fixes it.
 
+## Package citation
+
+Run `citation("dampack")` for how to cite the package.
+
 ## Example
 
 `cancer_psa_data` holds the PSA output of an illustrative model that
@@ -162,6 +166,16 @@ plot(df_elc, n_x_ticks = 10)
 At \$50,000 per QALY, Chemo has the lowest expected loss, \$14,954 per
 patient, which is also the EVPI at that threshold.
 
+Why expected loss curves complement CEACs and the CEAF, are described
+in:
+
+> Alarid-Escudero F, Enns EA, Kuntz KM, Michaud TL, Jalal H. “Time
+> Traveling Is Just Too Dangerous” but Some Methods Are Worth
+> Revisiting: The Advantages of Expected Loss Curves Over
+> Cost-Effectiveness Acceptability Curves and Frontier. *Value in
+> Health*. 2019;22(5):611-618.
+> [doi:10.1016/j.jval.2019.02.008](https://doi.org/10.1016/j.jval.2019.02.008)
+
 ### Value of research: EVPPI and EVSI from one PSA
 
 The EVPI is the most a decision maker should pay to remove all
@@ -216,41 +230,6 @@ population affected by the decision and compared with the cost of each
 study design, these values show whether a study is worth running, and
 how large it should be.
 
-## Learn more
-
-The [package website](https://darth-git.github.io/dampack/) has the full
-[function reference](https://darth-git.github.io/dampack/reference/) and
-these articles, best read in this order:
-
-1.  [Basic Cost Effectiveness
-    Analysis](https://darth-git.github.io/dampack/articles/basic_cea.html)
-2.  [Probabilistic Sensitivity
-    Analysis](https://darth-git.github.io/dampack/articles/psa_analysis.html)
-3.  [Value of Information
-    Analysis](https://darth-git.github.io/dampack/articles/voi.html)
-4.  [Probabilistic Sensitivity Analysis:
-    Generation](https://darth-git.github.io/dampack/articles/psa_generation.html)
-5.  [Deterministic Sensitivity Analysis:
-    Generation](https://darth-git.github.io/dampack/articles/dsa_generation.html)
-
-The same articles are installed with the package: see
-`vignette(package = "dampack")`. What changed in each release is in the
-[news](https://darth-git.github.io/dampack/news/).
-
-## Citation
-
-Run `citation("dampack")` for how to cite the package.
-
-The expected loss curves in dampack, and why they complement CEACs and
-the CEAF, are described in:
-
-> Alarid-Escudero F, Enns EA, Kuntz KM, Michaud TL, Jalal H. “Time
-> Traveling Is Just Too Dangerous” but Some Methods Are Worth
-> Revisiting: The Advantages of Expected Loss Curves Over
-> Cost-Effectiveness Acceptability Curves and Frontier. *Value in
-> Health*. 2019;22(5):611-618.
-> [doi:10.1016/j.jval.2019.02.008](https://doi.org/10.1016/j.jval.2019.02.008)
-
 The Gaussian approximation approach that `calc_evsi()` uses to compute
 the EVSI from a single PSA sample is described in:
 
@@ -258,6 +237,32 @@ the EVSI from a single PSA sample is described in:
 > Value of Information Analysis. *Medical Decision Making*.
 > 2018;38(2):174-188.
 > [doi:10.1177/0272989X17715627](https://doi.org/10.1177/0272989X17715627)
+
+## The DARTH team
+
+dampack is developed by members of the [DARTH
+workgroup](https://www.darthworkgroup.com/), a group of researchers
+developing open-source tools for decision analysis in health.
+
+**DARTH workgroup members:**
+
+- Alexandra Moskalewicz
+  ([@amoskalewicz](https://github.com/amoskalewicz))
+- David U. Garibay-Treviño ([@du-gartre](https://github.com/du-gartre))
+- Eline Krijkamp ([@krijkamp](https://github.com/krijkamp))
+- Ervin Wu ([@ervinro](https://github.com/ervinro))
+- Eva Enns ([@evaenns](https://github.com/evaenns))
+- Fernando Alarid-Escudero ([@feralaes](https://github.com/feralaes))
+- Hawre Jalal ([@hjalal](https://github.com/hjalal))
+- Jorge Roa ([@jurjoroa](https://github.com/jurjoroa))
+- Matthew B. Kaufmann ([@mbkauf](https://github.com/mbkauf))
+- Petros Pechlivanoglou ([@ppehli](https://github.com/ppehli))
+
+**Others with a significant code contribution:** - Gregory Knowlton
+([@gknowlt](https://github.com/gknowlt)), Caleb W. Easterly
+([@caleb-easterly](https://github.com/caleb-easterly), Szu-Yu Zoe Kao
+([@syzoekao](https://github.com/syzoekao)), Michael Fairley
+([@mfairley](https://github.com/mfairley)).
 
 ## Getting help and contributing
 
@@ -284,33 +289,23 @@ of the models in several CISNET analyses. The content is solely the
 responsibility of the authors and does not necessarily represent the
 official views of the National Institutes of Health.
 
-## The DARTH team
+## Learn more
 
-dampack is developed by members of the [DARTH
-workgroup](https://www.darthworkgroup.com/), a group of researchers
-developing open-source tools for decision analysis in health.
+The [package website](https://darth-git.github.io/dampack/) has the full
+[function reference](https://darth-git.github.io/dampack/reference/) and
+these articles, best read in this order:
 
-**Package authors:** Fernando Alarid-Escudero (maintainer), Greg
-Knowlton, Caleb W. Easterly, Matthew B. Kaufmann, and Eva Enns, with
-contributions from David Garibay and Mark Clements.
+1.  [Basic Cost Effectiveness
+    Analysis](https://darth-git.github.io/dampack/articles/basic_cea.html)
+2.  [Probabilistic Sensitivity
+    Analysis](https://darth-git.github.io/dampack/articles/psa_analysis.html)
+3.  [Value of Information
+    Analysis](https://darth-git.github.io/dampack/articles/voi.html)
+4.  [Probabilistic Sensitivity Analysis:
+    Generation](https://darth-git.github.io/dampack/articles/psa_generation.html)
+5.  [Deterministic Sensitivity Analysis:
+    Generation](https://darth-git.github.io/dampack/articles/dsa_generation.html)
 
-**DARTH workgroup members:**
-
-- Fernando Alarid-Escudero ([@feralaes](https://github.com/feralaes))
-- Eva Enns ([@evaenns](https://github.com/evaenns))
-- David U. Garibay-Treviño ([@du-gartre](https://github.com/du-gartre))
-- Hawre Jalal ([@hjalal](https://github.com/hjalal))
-- Matthew B. Kaufmann ([@mbkauf](https://github.com/mbkauf))
-- Gregory Knowlton ([@gknowlt](https://github.com/gknowlt))
-- Eline Krijkamp ([@krijkamp](https://github.com/krijkamp))
-- Alexandra Moskalewicz
-  ([@amoskalewicz](https://github.com/amoskalewicz))
-- Petros Pechlivanoglou ([@ppehli](https://github.com/ppehli))
-- Jorge Roa ([@jurjoroa](https://github.com/jurjoroa))
-- Mathyn Vervaart ([@matverv](https://github.com/matverv))
-- Ervin Wu ([@ervinro](https://github.com/ervinro))
-- Yansi Wu ([@yansi5](https://github.com/yansi5))
-
-**Other code contributors:** Szu-Yu Zoe Kao
-([@syzoekao](https://github.com/syzoekao)) and Michael Fairley
-([@mfairley](https://github.com/mfairley)).
+The same articles are installed with the package: see
+`vignette(package = "dampack")`. What changed in each release is in the
+[news](https://darth-git.github.io/dampack/news/).

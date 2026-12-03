@@ -19,26 +19,26 @@ knitr::opts_chunk$set(
 )
 ```
 
-`dampack` analyzes and visualizes the results of decision-analytic models: cost-effectiveness analysis (CEA), probabilistic and deterministic sensitivity analysis, and value of information (VOI) analysis. This vignette takes about five minutes. It goes from the output of a probabilistic sensitivity analysis (PSA) to the incremental cost-effectiveness ratios (ICERs), the cost-effectiveness acceptability and expected loss curves, and the expected value of perfect information (EVPI). Each step is covered in more depth in the vignettes listed at the end.
+`dampack` analyzes and visualizes the results of decision-analytic models. The package includes functionality to implement and visualize cost-effectiveness analysis (CEA), probabilistic and deterministic sensitivity analysis, and value of information (VOI) analysis. This vignette provides a brief overview of `dampack`'s core functionality. It starts with a probabilistic sensitivity analysis (PSA) dataset. From there, we create a `psa` object, a `dampack`-specific data type from which we can easily and quickly calculate incremental cost-effectiveness ratios (ICERs), plot cost-effectiveness acceptability and expected loss curves, and calculate the expected value of perfect information (EVPI). Package functionality can be explored in more depth with the topic-specific vignettes listed at the end.
 
 By the end of this vignette, you will be able to:
 
-- build a `psa` object from the costs, effects, and parameter values of a PSA;
+- build a `psa` object from a PSA dataset;
 - calculate and plot the ICERs of a set of strategies;
 - describe decision uncertainty with cost-effectiveness acceptability curves and expected loss curves; and
-- calculate the EVPI.
+- calculate the value of eliminating all parameter uncertainty (EVPI).
 
 ## The data: a PSA of three cancer treatments
 
-`cancer_psa_data` contains the output of a PSA of an illustrative model comparing three treatments for cancer: chemotherapy (`"Chemo"`), radiation (`"Radio"`), and surgery (`"Surgery"`). For each of 10,000 PSA samples, it has the cost and the effectiveness, in quality-adjusted life-years (QALYs), of each strategy, and the values of the eight model parameters drawn in that sample (see `?cancer_psa_data`). Your own model's PSA can be organized the same way, or generated with `dampack` as shown in `vignette("psa_generation", package = "dampack")`.
+`cancer_psa_data` contains the output of a PSA of an illustrative model comparing three treatments for cancer: chemotherapy (`"Chemo"`), radiation (`"Radio"`), and surgery (`"Surgery"`). For each of 10,000 sets of sampled parameter values, the dataset contains the resulting health care costs and the effectiveness, in quality-adjusted life-years (QALYs), of each strategy. The dataset contains separate data frames for each data element (parameter values, costs, QALYs; see `?cancer_psa_data` for details). To use `dampack` on your own model's PSA, it should be organized in the same way. You can also generate a PSA dataset with `dampack` for R-based models, as shown in `vignette("psa_generation", package = "dampack")`.
 
-`make_psa_obj()` combines them into a `psa` object, the input of most `dampack` functions.
+`make_psa_obj()` combines them into a `psa` object, the input of most `dampack` functions. We name the resulting object with the prefix `psa_` following DARTH naming conventions (REF Need for Change).
 
 ```{r}
 library(dampack)
 data("cancer_psa_data")
 
-l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
+psa_cancer <- make_psa_obj(cost = cancer_psa_data$cost,
                       effectiveness = cancer_psa_data$effectiveness,
                       parameters = cancer_psa_data$parameters,
                       strategies = cancer_psa_data$strategies,
@@ -47,35 +47,29 @@ l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
 
 ## Cost-effectiveness analysis
 
-A CEA compares strategies by their expected costs and effects. `summary()` gives the mean cost and effectiveness of each strategy over the PSA samples.
+A CEA compares strategies by their expected costs and effects. `summary()` gives the mean cost and effectiveness of each strategy over the PSA samples; standard deviations can also be presented, if desired. Applying the `plot()` function to a `psa` object generates a scatter plot of the cost and effectiveness points across PSA samples, color-coded by strategy.
 
 ```{r}
-df_ce <- summary(l_psa)
-df_ce
+df_psa_summary <- summary(psa_cancer, calc_sds = TRUE)
+df_psa_summary
+
+plot(psa_cancer)
 ```
 
-`calculate_icers()` then orders the strategies by cost and removes the dominated ones. A strategy is *dominated* (`"D"`) if another strategy is less costly and more effective, and *extendedly dominated* (`"ED"`) if a combination of two other strategies would be. Each remaining, non-dominated (`"ND"`) strategy $i$ is compared with the next less costly non-dominated strategy $j$ with the ICER
-
-$$\text{ICER}_{i} = \frac{C_i - C_j}{E_i - E_j},$$
-
-the additional cost per additional QALY.
+An incremental cost-effectiveness analysis can be done on the mean outcomes of a PSA using the function `calculate_icers_psa()`. The function returns an `icers` object, which is structured as a typical incremental cost-effectiveness results table. Strategies are ordered from lowest to highest cost, with columns for a strategy's mean cost and effectiveness as well as the incremental cost, incremental effectiveness, and incremental cost-effectiveness ratio for (non-dominated) strategies on the efficient frontier. Dominated strategies are listed at the bottom of the table, with indicators of whether the strategy was eliminated due to strong dominance (`"D"`) or extended domninance (`"ED"`). Applying the `plot()` function to an `icers` objective plots strategies on the cost-effectiveness plane and draws the efficient frontier. For a more in-depth description of cost-effectiveness analysis concepts and calculations see REF Huninck and `vignette("basic_cea", package = "dampack")`
 
 ```{r}
-df_icers <- calculate_icers(cost = df_ce$meanCost,
-                            effect = df_ce$meanEffect,
-                            strategies = df_ce$Strategy)
-df_icers
-plot(df_icers)
+icers_cancer <- calculate_icers_psa(psa = psa_cancer)
+icers_cancer
+plot(icers_cancer, label = "all")
 ```
-
-Surgery is extendedly dominated. Chemotherapy gains `r round(df_icers$Inc_Effect[2], 2)` QALYs compared with radiation at an additional cost of `r format(round(df_icers$Inc_Cost[2]), big.mark = ",")` dollars, an ICER of `r format(round(df_icers$ICER[2]), big.mark = ",")` dollars per QALY. Chemotherapy is the optimal strategy when the willingness to pay (WTP) for a QALY is above its ICER. `vignette("basic_cea", package = "dampack")` covers ICERs in detail, and how to compare every strategy with a reference strategy.
 
 ## Decision uncertainty
 
 The ICERs use only the mean costs and effects. The PSA samples show how uncertain they are: on the cost-effectiveness plane, each point is the cost and effectiveness of a strategy in one PSA sample.
 
 ```{r}
-plot(l_psa)
+plot(psa_cancer)
 ```
 
 The net monetary benefit (NMB) of a strategy with effectiveness $E$ and cost $C$ at a willingness to pay $\lambda$ is $\text{NMB} = \lambda E - C$, so the optimal strategy is the one with the highest expected NMB. The cost-effectiveness acceptability curves (CEACs) show, at each WTP, the proportion of PSA samples in which each strategy has the highest NMB. The cost-effectiveness acceptability frontier (the squares) marks the optimal strategy at each WTP.
@@ -118,5 +112,5 @@ The EVPI is per person. Multiplied by the size of the population that would bene
 - `vignette("basic_cea", package = "dampack")`: cost-effectiveness analysis and ICERs, from deterministic results and from a PSA.
 - `vignette("psa_analysis", package = "dampack")`: the `psa` object, CEACs, expected loss curves, and sensitivity analyses on the PSA.
 - `vignette("voi", package = "dampack")`: EVPI, EVPPI, and EVSI.
-- `vignette("psa_generation", package = "dampack")`: generating a PSA from your own model.
-- `vignette("dsa_generation", package = "dampack")`: one- and two-way deterministic sensitivity analyses of your own model.
+- `vignette("psa_generation", package = "dampack")`: generating a PSA from your own R-based model.
+- `vignette("dsa_generation", package = "dampack")`: one- and two-way deterministic sensitivity analyses of your own R-based model.

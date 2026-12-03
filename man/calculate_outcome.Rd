@@ -9,7 +9,7 @@ calculate_outcome(
     "nmb_loss_voi"),
   cost,
   effect,
-  wtp = 50000
+  wtp = NULL
 )
 }
 \arguments{

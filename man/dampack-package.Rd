@@ -83,6 +83,7 @@ and Values. 2nd ed. Cambridge University Press; 2014.
 
 Authors:
 \itemize{
+  \item Fernando Alarid-Escudero \email{falarid@stanford.edu} (\href{https://orcid.org/0000-0001-5076-1172}{ORCID})
   \item David U. Garibay-Treviño \email{dgari039@uottawa.ca} (\href{https://orcid.org/0000-0002-0459-1579}{ORCID})
   \item Caleb W. Easterly \email{caleb_easterly@unc.edu} (\href{https://orcid.org/0000-0001-7853-377X}{ORCID})
   \item Greg Knowlton \email{knowl193@umn.edu} (\href{https://orcid.org/0009-0001-7039-3204}{ORCID})

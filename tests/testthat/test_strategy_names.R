@@ -48,7 +48,7 @@ test_that("metamodel-based analyses work with non-syntactic names", {
   expect_setequal(as.character(unique(df_owsa$strategy)), v_names)
 
   df_twsa <- twsa_from_psa(l_psa, param1 = "pFailChemo", param2 = "pFailRadio",
-                  outcome = "nmb", wtp = 50000)
+                           outcome = "nmb", wtp = 50000)
   expect_setequal(as.character(unique(df_twsa$strategy)), v_names)
 
   df_evppi <- calc_evppi(l_psa, wtp = c(50000, 100000), params = "pFailChemo",

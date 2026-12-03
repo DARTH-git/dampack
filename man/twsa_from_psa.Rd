@@ -17,8 +17,9 @@ twsa_from_psa(
 )
 }
 \arguments{
-\item{psa_obj}{probabilistic sensitivity analysis object from
-(\code{\link{make_psa_obj}})}
+\item{psa_obj}{probabilistic sensitivity analysis object, from
+\code{\link{make_psa_obj}}. For a deterministic analysis, use
+\code{\link{run_twsa_det}}, which returns \code{twsa} objects directly.}
 
 \item{param1}{String with the name of the first parameter of interest}
 
@@ -44,7 +45,7 @@ used in internal function calls of metamodel within other VOI functions.}
 Default: 2}
 }
 \value{
-An object of class \code{data.frame} and \code{owsa} with the results
+An object of class \code{data.frame} and \code{twsa} with the results
 of the sensitivity analysis. Can be visualized with \code{\link{plot.twsa}}
 }
 \description{

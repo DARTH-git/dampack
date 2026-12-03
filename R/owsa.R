@@ -5,9 +5,9 @@
 #'
 #' The user must use this function to produce an \code{owsa} object.
 #'
-#' @param psa_obj sensitivity analysis object;
-#' either a probabilistic sensitivity analysis (\code{\link{make_psa_obj}}) or
-#' a deterministic sensitivity analysis object (\code{\link{run_owsa_det}})
+#' @param psa_obj probabilistic sensitivity analysis object, from
+#' \code{\link{make_psa_obj}}. For a deterministic analysis, use
+#' \code{\link{run_owsa_det}}, which returns \code{owsa} objects directly.
 #' @param nsamp number of samples to take from the ranges
 #' @inheritParams metamodel
 #' @inheritParams predict.metamodel
@@ -41,7 +41,36 @@ owsa_from_psa <- function(psa_obj, params = NULL, ranges = NULL, nsamp = 100,
 
   # define classes
   class(df_owsa) <- c("owsa", "data.frame")
-  return(df_owsa)
+  df_owsa
+}
+
+#' One-way sensitivity analysis (deprecated)
+#'
+#' @description
+#' `owsa()` is deprecated: use [owsa_from_psa()] for a PSA. A deterministic
+#' one-way analysis is run with [run_owsa_det()], which returns `owsa` objects
+#' directly. `owsa()` still works and passes its arguments on, with a
+#' deprecation warning.
+#'
+#' @param sa_obj a `psa` object, or a `dsa_oneway` object.
+#' @inheritParams owsa_from_psa
+#' @return An `owsa` object, as returned by [owsa_from_psa()].
+#' @keywords internal
+#' @export
+owsa <- function(sa_obj, params = NULL, ranges = NULL, nsamp = 100,
+                 outcome = c("eff", "cost", "nhb", "nmb", "nhb_loss", "nmb_loss"),
+                 wtp = NULL,
+                 strategies = NULL,
+                 poly.order = 2) {
+  deprecate_soft("1.1.0", "owsa()", "owsa_from_psa()")
+  outcome <- match.arg(outcome)
+  if (inherits(sa_obj, "dsa_oneway")) {
+    create_dsa_oneway_obj(sa_obj, outcome = outcome, wtp = wtp)
+  } else {
+    owsa_from_psa(sa_obj, params = params, ranges = ranges, nsamp = nsamp,
+                  outcome = outcome, wtp = wtp, strategies = strategies,
+                  poly.order = poly.order)
+  }
 }
 
 
@@ -64,6 +93,7 @@ create_dsa_oneway_obj <- function(dsa_oneway_obj,
                                   outcome = c("eff", "cost", "nhb", "nmb",
                                               "nhb_loss", "nmb_loss"),
                                   wtp = NULL) {
+  outcome <- match.arg(outcome)
   if (inherits(dsa_oneway_obj, "dsa_oneway")) {
     df_params <- dsa_oneway_obj$parameters
     if (is.null(dsa_oneway_obj$effectiveness) && !is.null(dsa_oneway_obj$other_outcome)) {

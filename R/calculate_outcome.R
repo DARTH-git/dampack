@@ -8,15 +8,12 @@
 #' @keywords internal
 calculate_outcome <- function(outcome = c("nhb", "nmb", "eff", "cost", "nhb_loss",
                                           "nmb_loss", "nhb_loss_voi", "nmb_loss_voi"),
-                              cost, effect, wtp = 50000) {
+                              cost, effect, wtp = NULL) {
   outcome <- match.arg(outcome)
-  n_sim <- nrow(cost)
 
-  if (outcome == "eff") {
-    return(effect)
-  }
-  if (outcome == "cost") {
-    return(cost)
+  if (outcome %in% c("eff", "cost")) {
+    df_outcome <- if (outcome == "eff") effect else cost
+    return(df_outcome)
   }
 
   if (is.null(wtp)) {
@@ -41,26 +38,25 @@ calculate_outcome <- function(outcome = c("nhb", "nmb", "eff", "cost", "nhb_loss
   }
 
   if (outcome %in% c("nhb", "nmb")) {
-    return(df_netben)
-  }
-  if (endsWith(outcome, "_loss_voi")) {
-    return(calculate_loss_voi(df_netben))
+    df_netben
+  } else if (endsWith(outcome, "_loss_voi")) {
+    calculate_loss_voi(df_netben)
   } else {
     # Only "_loss" outcomes remain
-    return(calculate_loss(df_netben, n_sim))
+    calculate_loss(df_netben)
   }
 }
 
 #' A function that is used to calculate NHB and NMB loss outcomes
 #'
-#' @param df_netben data frame with the net benefit calculations
-#' @param n_strat the number of strategies
+#' @param df_netben data frame with the net benefit calculations, one row per
+#' PSA sample and one column per strategy
 #' @return a data.frame of the desired outcome values for each strategy
 #' @keywords internal
-calculate_loss <- function(df_netben, n_strat) {
+calculate_loss <- function(df_netben) {
   # exact comparison; ties go to the first strategy (see ceac())
   v_max_str_rowwise <- max.col(df_netben, ties.method = "first")
-  df_netben[cbind(seq_len(n_strat), v_max_str_rowwise)] - df_netben
+  df_netben[cbind(seq_len(nrow(df_netben)), v_max_str_rowwise)] - df_netben
 }
 
 #' A function that is used to calculate NHB and NMB loss VOI outcomes

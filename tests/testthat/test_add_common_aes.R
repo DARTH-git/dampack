@@ -23,9 +23,9 @@ test_that("plots that use the accessible palette without v_str build", {
   data("cancer_psa_data")
   psa <- make_psa_obj(cancer_psa_data$cost, cancer_psa_data$effectiveness,
                       cancer_psa_data$parameters, cancer_psa_data$strategies)
-  o <- owsa(psa, params = c("pFailChemo", "cSurg"), outcome = "nhb", wtp = 100000)
+  o <- owsa_from_psa(psa, params = c("pFailChemo", "cSurg"), outcome = "nhb", wtp = 100000)
   expect_s3_class(ggplot2::ggplot_build(owsa_tornado(o, col = "access")), "ggplot_built")
   expect_s3_class(ggplot2::ggplot_build(owsa_opt_strat(o, col = "access")), "ggplot_built")
-  tw <- twsa(psa, param1 = "pFailChemo", param2 = "cSurg", outcome = "nhb", wtp = 100000)
+  tw <- twsa_from_psa(psa, param1 = "pFailChemo", param2 = "cSurg", outcome = "nhb", wtp = 100000)
   expect_s3_class(ggplot2::ggplot_build(plot(tw, col = "access")), "ggplot_built")
 })

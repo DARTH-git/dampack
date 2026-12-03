@@ -137,6 +137,9 @@ WTP is the maximum amount a decision-maker is willing to pay for a one unit of h
 
 A strategy's cost-effectiveness is sometimes discussed in terms of either net health benefit or net monetary benefit. To calculate a strategy's net health benefit, the cost associated with the strategy is divided by the willingness-to-pay threshold (WTP) and added to the QALYs gained, and to calculate a strategy's net monetary benefit, the number of QALYs gained is multiplied by the WTP threshold and added to the cost. Describing strategies in terms of net health benefit or net monetary benefit is convenient because it allows one to compare the cost-effectiveness of the strategies using a single metric, but these comparisons are sometimes very sensitive to the exact WTP threshold that is used to convert QALYs to currency, or vice versa. The degree to which the choice of willingness-to-pay threshold influences the decision can be analyzed using a cost-effectiveness acceptability curve. The acceptability curves plot the relative frequency or probability that each strategy is cost-effective compared to the alternatives for varying values for society's willingness-to-pay.
 
+text from AI bot: The net monetary benefit (NMB) of a strategy with effectiveness $E$ and cost $C$ at a willingness to pay $\lambda$ is $\text{NMB} = \lambda E - C$, so the optimal strategy is the one with the highest expected NMB. The cost-effectiveness acceptability curves (CEACs) show, at each WTP, the proportion of PSA samples in which each strategy has the highest NMB. The cost-effectiveness acceptability frontier (the squares) marks the optimal strategy at each WTP. The optimal strategy is not always the one most likely to be cost-effective. At a WTP of 40,000 to 50,000 dollars per QALY, surgery has the highest probability of being cost-effective, but chemotherapy, which has the highest expected NMB, is optimal.
+
+
 
 
 ```{r}

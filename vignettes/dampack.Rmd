@@ -36,8 +36,9 @@ By the end of this vignette, you will be able to:
 
 ```{r}
 library(dampack)
+# load data
 data("cancer_psa_data")
-
+# make psa object from the PSA dataset
 psa_cancer <- make_psa_obj(cost = cancer_psa_data$cost,
                       effectiveness = cancer_psa_data$effectiveness,
                       parameters = cancer_psa_data$parameters,
@@ -50,62 +51,62 @@ psa_cancer <- make_psa_obj(cost = cancer_psa_data$cost,
 A CEA compares strategies by their expected costs and effects. `summary()` gives the mean cost and effectiveness of each strategy over the PSA samples; standard deviations can also be presented, if desired. Applying the `plot()` function to a `psa` object generates a scatter plot of the cost and effectiveness points across PSA samples, color-coded by strategy.
 
 ```{r}
+# summarize PSA outcomes by strategy
 df_psa_summary <- summary(psa_cancer, calc_sds = TRUE)
 df_psa_summary
 
+# scatterplot of PSA cost and effectiveness outcomes, by strategy
 plot(psa_cancer)
 ```
 
 An incremental cost-effectiveness analysis can be done on the mean outcomes of a PSA using the function `calculate_icers_psa()`. The function returns an `icers` object, which is structured as a typical incremental cost-effectiveness results table. Strategies are ordered from lowest to highest cost, with columns for a strategy's mean cost and effectiveness as well as the incremental cost, incremental effectiveness, and incremental cost-effectiveness ratio for (non-dominated) strategies on the efficient frontier. Dominated strategies are listed at the bottom of the table, with indicators of whether the strategy was eliminated due to strong dominance (`"D"`) or extended domninance (`"ED"`). Applying the `plot()` function to an `icers` objective plots strategies on the cost-effectiveness plane and draws the efficient frontier. For a more in-depth description of cost-effectiveness analysis concepts and calculations see REF Huninck and `vignette("basic_cea", package = "dampack")`
 
 ```{r}
+# conduct incremental cost-effectiveness analysis and construct icers object
 icers_cancer <- calculate_icers_psa(psa = psa_cancer)
+# icers object viewed as a cost-effectiveness analysis table
 icers_cancer
+# incremental cost-effectiveness plot, including efficient frontier
 plot(icers_cancer, label = "all")
 ```
 
 ## Decision uncertainty
 
-The ICERs use only the mean costs and effects. The PSA samples show how uncertain they are: on the cost-effectiveness plane, each point is the cost and effectiveness of a strategy in one PSA sample.
+The incremental cost-effectiveness results are based only on mean costs and health outcome of each strategy. But we know the PSA contains information about the uncertainty in these outcomes, jointly across strategies, arising from the uncertainty in the model inputs. In particular, we can summarize decision uncertainty arising from this parameter uncertainty using cost-effectiveness acceptability curves (CEACs). CEACs display the \it{probability} that a given strategy is the most cost-effective as a function of a decision-maker's willingness-to-pay (WTP) per unit of health benefit gained and is a standard method for summarizing PSA results in publications. In `dampack`, a CEAC plot can be generated with a single function of applied to a `psa` objective:
 
 ```{r}
-plot(psa_cancer)
-```
-
-The net monetary benefit (NMB) of a strategy with effectiveness $E$ and cost $C$ at a willingness to pay $\lambda$ is $\text{NMB} = \lambda E - C$, so the optimal strategy is the one with the highest expected NMB. The cost-effectiveness acceptability curves (CEACs) show, at each WTP, the proportion of PSA samples in which each strategy has the highest NMB. The cost-effectiveness acceptability frontier (the squares) marks the optimal strategy at each WTP.
-
-```{r}
-v_wtp <- seq(0, 200000, by = 10000)
-ceac_cancer <- ceac(l_psa, wtp = v_wtp)
+ # define a vector of willingness-to-pay values (x-axis of the CEACs)
+v_wtp <- seq(0, 200000, by = 10000)    
+# construct ceac object from a psa object
+ceac_cancer <- ceac(psa_cancer, wtp = v_wtp) 
+# generate standard CEAC plot
 plot(ceac_cancer)
-summary(ceac_cancer)
 ```
 
-The optimal strategy is not always the one most likely to be cost-effective. At a WTP of 40,000 to 50,000 dollars per QALY, surgery has the highest probability of being cost-effective, but chemotherapy, which has the highest expected NMB, is optimal.
-
-The expected loss curves show how much NMB, on average, would be lost by choosing each strategy instead of the one that is best in each PSA sample. The optimal strategy has the lowest expected loss. Unlike the CEAC, they account for the size of the loss, not only how often it occurs.
+Another way to summary PSA decision uncertainty impacts is with expected loss curves (ELCs). ELCs show the amount of foregone benefit, on average, from choosing each strategy instead of the one that is best in each PSA sample, again as a function of a decision-maker's WTP. The optimal strategy overall at a given WTP has the lowest expected loss. Unlike CEACs, ELCs account for the size of the loss, not only how often it occurs. Again, in `dampack` ELCs can be constructed by applying a single function to a `psa` object:
 
 ```{r}
-elc_cancer <- calc_exp_loss(l_psa, wtp = v_wtp)
+# constrct an elc object from a psa object
+elc_cancer <- calc_exp_loss(psa_cancer, wtp = v_wtp)
+# generate standard ELC plot to visualize expected loss
 plot(elc_cancer)
 ```
 
-`vignette("psa_analysis", package = "dampack")` covers these analyses, and one- and two-way sensitivity analyses on the PSA, in detail.
+For much greater detail and explanation of how concepts like willingness-to-pay are incorporated into CEACs and ECLs, as well as examples of other summary analyses that can be done with `dampack` on PSA datasets, see `vignette("psa_analysis", package = "dampack")`.
 
 ## Value of information
 
-If the uncertainty could be resolved before deciding, the best strategy could be chosen for every PSA sample. The expected value of perfect information (EVPI) is the expected gain from doing so,
-
-$$\text{EVPI} = E_\theta\left[\max_d \text{NMB}_d(\theta)\right] - \max_d E_\theta\left[\text{NMB}_d(\theta)\right],$$
-
-where $\theta$ are the model parameters and $d$ the strategies. It equals the expected loss of the optimal strategy, and it is an upper bound on the value of any further research.
+The expected value of perfect information (EVPI) is the expected gain from fully eliminating parameter uncertainty. That is, if a decision-maker knew which parameter values were the "true" ones before making a decision, they could choose the best strategy for every PSA sample. Though theoretical, EVPI is the upper bound on how much a decision-maker would be willing to invest in research to reduce or eliminate uncertainty in the inputs to their decision analytic model. EVPI, as a function of WTP, can be calculated with a single function within `dampack` applied to a `psa` object:
 
 ```{r}
-evpi_cancer <- calc_evpi(l_psa, wtp = v_wtp)
+# calculate evpi at selected WTP values
+evpi_cancer <- calc_evpi(psa_cancer, wtp = v_wtp)
+# plot EVPI as function of WTP
 plot(evpi_cancer)
 ```
 
-The EVPI is per person. Multiplied by the size of the population that would benefit from the decision, it gives the most that research to reduce the uncertainty would be worth. `vignette("voi", package = "dampack")` shows how to calculate the value of information on subsets of the parameters (EVPPI) and of a study of a given sample size (EVSI).
+
+In this example, the EVPI calculated is per person; to estimate an upper bound on research investment, it should be multiplied by the size of the relevant population. `vignette("voi", package = "dampack")` explains EVPI in greater detail and also explores other value of information metrics, such as the value of partial-perfect information (EVPPI) and value of sample information (EVSI).
 
 ## Where to go next
 

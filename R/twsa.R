@@ -1,81 +1,109 @@
-#' Two-way sensitivity analysis using linear regression metamodeling
+#' Two-way sensitivity analysis using linear regression metamodeling from PSA results
 #'
 #' This function displays a two-way sensitivity analysis (TWSA) graph
 #' by estimating a linear regression metamodel of a PSA for a given
 #' decision-analytic model
 #'
-#' @param sa_obj sensitivity analysis object;
-#' either a probabilistic sensitivity analysis (\code{\link{make_psa_obj}}) or
-#' a deterministic sensitivity analysis object (\code{\link{run_owsa_det}})
-#'
+#' @param psa_obj probabilistic sensitivity analysis object from
+#' (\code{\link{make_psa_obj}})
 #' @param param1 String with the name of the first parameter of interest
 #' @param param2 String with the name of the second parameter of interest
 
 #' @inheritParams metamodel
 #' @inheritParams predict.metamodel
 #'
-#' @return twsa A \code{ggplot2} object with the TWSA graph of \code{param1} and
-#' \code{param2} on the outcome of interest.
+#' @return An object of class \code{data.frame} and \code{owsa} with the results
+#' of the sensitivity analysis. Can be visualized with \code{\link{plot.twsa}}
 #'
 #' @export
-twsa <- function(sa_obj, param1 = NULL, param2 = NULL, ranges = NULL,
+twsa_from_psa <- function(psa_obj, param1 = NULL, param2 = NULL, ranges = NULL,
                  nsamp = 100,
                  outcome = c("eff", "cost", "nhb", "nmb", "nhb_loss", "nmb_loss"),
                  wtp = NULL,
                  strategies = NULL,
                  poly.order = 2) {
   outcome <- match.arg(outcome)
-  if (inherits(sa_obj, "psa")) {
+  if (inherits(psa_obj, "psa")) {
     if (is.null(param1) || is.null(param2)) {
-      stop("if using psa object, both param1 and param2 must be provided")
+      stop("both param1 and param2 must be provided")
     }
 
-    params <- c(param1, param2)
+    v_params <- c(param1, param2)
 
     # Use other_outcome when there is no effectiveness, as in the psa objects from run_psa()
-    if (is.null(sa_obj$effectiveness) && !is.null(sa_obj$other_outcome)) {
-      sa_obj$effectiveness <- sa_obj$other_outcome
+    if (is.null(psa_obj$effectiveness) && !is.null(psa_obj$other_outcome)) {
+      psa_obj$effectiveness <- psa_obj$other_outcome
     }
 
     # run metamodel
-    mm <- metamodel("twoway", sa_obj, params, strategies, outcome, wtp, "poly", poly.order)
+    mm <- metamodel("twoway", psa_obj, v_params, strategies, outcome, wtp,
+                    "poly", poly.order)
     # predict outcomes
-    tw <- predict(mm, ranges, nsamp)
-  } else if (inherits(sa_obj, "dsa_twoway")) {
-    params <- sa_obj$parameters
-    if (is.null(sa_obj$effectiveness) && !is.null(sa_obj$other_outcome)) {
-      df_eff <- sa_obj$other_outcome
-    } else {
-      df_eff <- sa_obj$effectiveness
-    }
-    cost <- sa_obj$cost
-    strategies <- sa_obj$strategies
-    v_parnames <- sa_obj$parnames
+    df_tw <- predict(mm, ranges, nsamp)
 
-    # calculate outcomes
-    # calculate outcome of interest
-    df_y <- calculate_outcome(outcome, cost, df_eff, wtp)
-    names(df_y) <- strategies
-
-    # loop over dsa's and create ow
-    tw <- NULL
-    for (s in strategies) {
-      # maybe extract this out later - shared with predict.metamodel
-      df_new <- data.frame("p1" = params[, v_parnames[1]], "p2" = params[, v_parnames[2]],
-                           "strategy" = s, "outcome_val" = df_y[, s])
-      tw <- rbind(tw, df_new, stringsAsFactors = FALSE)
-    }
-    names(tw)[1:2] <- v_parnames
-    # make strategies in twsa object into ordered factors
-    tw$strategy <- factor(tw$strategy, levels = strategies, ordered = TRUE)
   } else {
-    stop("either a psa or dsa_twoway object must be provided")
+    stop("A psa object must be provided")
   }
 
   # define classes
-  class(tw) <- c("twsa", "data.frame")
-  tw
+  class(df_tw) <- c("twsa", "data.frame")
+  df_tw
 }
+
+
+#' Convert the results of a twoway DSA into an twsa object
+#'
+#' This function uses the DSA results directly to show how the selected outcome
+#' varies as a function of the input parameter of interest. It is called
+#' internally by \code{\link{run_twsa_det}} and should not be called by the user.
+#'
+#' @param dsa_twoway_obj a dsa_twoway object
+#' @param outcome called internally, usually "eff"
+#' @param wtp default NULL, but needed to be supplied to calculate_outcome
+#' function
+#'
+#' @return An object of class \code{data.frame} and \code{twsa} with the results
+#' of the sensitivity analysis. Can be visualized with \code{\link{plot.twsa}}
+#' @keywords internal
+create_dsa_twoway_obj <- function(dsa_twoway_obj,
+                                  outcome = c("eff", "cost", "nhb", "nmb",
+                                              "nhb_loss", "nmb_loss"),
+                                  wtp = NULL) {
+  if (inherits(dsa_twoway_obj, "dsa_twoway")) {
+    df_params <- dsa_twoway_obj$parameters
+    if (is.null(dsa_twoway_obj$effectiveness) && !is.null(dsa_twoway_obj$other_outcome)) {
+      df_eff <- dsa_twoway_obj$other_outcome
+    } else {
+      df_eff <- dsa_twoway_obj$effectiveness
+    }
+    df_cost      <- dsa_twoway_obj$cost
+    v_strategies <- dsa_twoway_obj$strategies
+    v_parnames   <- dsa_twoway_obj$parnames
+
+    # calculate outcomes
+    # calculate outcome of interest
+    df_y        <- calculate_outcome(outcome, df_cost, df_eff, wtp)
+    names(df_y) <- v_strategies
+
+    # loop over dsa's and create df_tw
+    df_tw <- NULL
+    for (s in v_strategies) {
+      # maybe extract this out later - shared with predict.metamodel
+      df_new <- data.frame("p1" = df_params[, v_parnames[1]],
+                           "p2" = df_params[, v_parnames[2]],
+                           "strategy" = s, "outcome_val" = df_y[, s])
+      df_tw <- rbind(df_tw, df_new, stringsAsFactors = FALSE)
+    }
+    names(df_tw)[1:2] <- v_parnames
+    # make strategies in twsa object into ordered factors
+    df_tw$strategy <- factor(df_tw$strategy, levels = v_strategies, ordered = TRUE)
+  }
+
+  # define classes
+  class(df_tw) <- c("twsa", "data.frame")
+  df_tw
+}
+
 
 #' Two-way sensitivity analysis plot
 #'
@@ -85,7 +113,7 @@ twsa <- function(sa_obj, param1 = NULL, param2 = NULL, ranges = NULL,
 #' (default); if \code{FALSE}, plot of strategy with minimum expected outcome
 #' @param basecase named list of specific combination of param1 and param2 values to highlight
 #' on the returned plot. Each list element must have the same name as the corresponding
-#' parameter in the \code{owsa} object.
+#' parameter in the \code{twsa} object.
 #'
 #' @import ggplot2
 #' @import dplyr

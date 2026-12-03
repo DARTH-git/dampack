@@ -32,8 +32,9 @@ sample information; \code{\link[=metamodel]{metamodel()}} fits the regression me
 rely on.}
 \item{Deterministic sensitivity analysis}{\code{\link[=run_owsa_det]{run_owsa_det()}} and
 \code{\link[=run_twsa_det]{run_twsa_det()}} run one-way and two-way sensitivity analyses on a
-user-supplied model; \code{\link[=owsa]{owsa()}} and \code{\link[=twsa]{twsa()}} derive them from a PSA. Plot
-them with \code{plot()}, \code{\link[=owsa_tornado]{owsa_tornado()}}, and \code{\link[=owsa_opt_strat]{owsa_opt_strat()}}.}
+user-supplied model; \code{\link[=owsa_from_psa]{owsa_from_psa()}} and \code{\link[=twsa_from_psa]{twsa_from_psa()}} derive them
+from a PSA. Plot them with \code{plot()}, \code{\link[=owsa_tornado]{owsa_tornado()}}, and
+\code{\link[=owsa_opt_strat]{owsa_opt_strat()}}.}
 \item{Generating a PSA}{\code{\link[=gen_psa_samp]{gen_psa_samp()}} draws parameter samples from
 common distributions (with helpers such as \code{\link[=beta_params]{beta_params()}} and
 \code{\link[=gamma_params]{gamma_params()}} for method-of-moments parameters), and \code{\link[=run_psa]{run_psa()}} runs
@@ -82,7 +83,6 @@ and Values. 2nd ed. Cambridge University Press; 2014.
 
 Authors:
 \itemize{
-  \item Fernando Alarid-Escudero \email{falarid@stanford.edu} (\href{https://orcid.org/0000-0001-5076-1172}{ORCID})
   \item David U. Garibay-Treviño \email{dgari039@uottawa.ca} (\href{https://orcid.org/0000-0002-0459-1579}{ORCID})
   \item Caleb W. Easterly \email{caleb_easterly@unc.edu} (\href{https://orcid.org/0000-0001-7853-377X}{ORCID})
   \item Greg Knowlton \email{knowl193@umn.edu} (\href{https://orcid.org/0009-0001-7039-3204}{ORCID})

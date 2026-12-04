@@ -96,10 +96,10 @@ twsa <- function(sa_obj, param1 = NULL, param2 = NULL, ranges = NULL,
 #' @return An object of class \code{data.frame} and \code{twsa} with the results
 #' of the sensitivity analysis. Can be visualized with \code{\link{plot.twsa}}
 #' @keywords internal
-create_dsa_twoway_obj <- function(dsa_twoway_obj,
-                                  outcome = c("eff", "cost", "nhb", "nmb",
-                                              "nhb_loss", "nmb_loss"),
-                                  wtp = NULL) {
+twsa_from_dsa <- function(dsa_twoway_obj,
+                          outcome = c("eff", "cost", "nhb", "nmb",
+                                      "nhb_loss", "nmb_loss"),
+                          wtp = NULL) {
   outcome <- match.arg(outcome)
   if (inherits(dsa_twoway_obj, "dsa_twoway")) {
     df_params <- dsa_twoway_obj$parameters

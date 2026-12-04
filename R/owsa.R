@@ -89,10 +89,10 @@ owsa <- function(sa_obj, params = NULL, ranges = NULL, nsamp = 100,
 #' of the sensitivity analysis. Can be visualized with \code{\link{plot.owsa},
 #' \link{owsa_tornado}, and \link{owsa_opt_strat}}
 #' @keywords internal
-create_dsa_oneway_obj <- function(dsa_oneway_obj,
-                                  outcome = c("eff", "cost", "nhb", "nmb",
-                                              "nhb_loss", "nmb_loss"),
-                                  wtp = NULL) {
+owsa_from_dsa <- function(dsa_oneway_obj,
+                          outcome = c("eff", "cost", "nhb", "nmb",
+                                      "nhb_loss", "nmb_loss"),
+                          wtp = NULL) {
   outcome <- match.arg(outcome)
   if (inherits(dsa_oneway_obj, "dsa_oneway")) {
     df_params <- dsa_oneway_obj$parameters

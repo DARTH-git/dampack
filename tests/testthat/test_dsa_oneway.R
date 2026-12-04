@@ -47,3 +47,11 @@ test_that("dsa plots", {
   expect_silent(owsa_tornado(o, min_rel_diff = 0))
   expect_silent(owsa_opt_strat(o))
 })
+
+# like create_dsa_twoway_obj(), the default outcome must resolve to "eff" (#210, #285)
+test_that("create_dsa_oneway_obj() works with the default outcome", {
+  dsa <- create_dsa_oneway(ps, es, strategies, cs)
+  o <- create_dsa_oneway_obj(dsa)
+  expect_s3_class(o, "owsa")
+  expect_equal(o$outcome_val[o$parameter == "p1" & o$strategy == "s1"], e1$s1)
+})

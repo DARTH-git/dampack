@@ -4,24 +4,25 @@
 #' by estimating a linear regression metamodel of a PSA for a given
 #' decision-analytic model
 #'
-#' @param psa_obj probabilistic sensitivity analysis object from
-#' (\code{\link{make_psa_obj}})
+#' @param psa_obj probabilistic sensitivity analysis object, from
+#' \code{\link{make_psa_obj}}. For a deterministic analysis, use
+#' \code{\link{run_twsa_det}}, which returns \code{twsa} objects directly.
 #' @param param1 String with the name of the first parameter of interest
 #' @param param2 String with the name of the second parameter of interest
 
 #' @inheritParams metamodel
 #' @inheritParams predict.metamodel
 #'
-#' @return An object of class \code{data.frame} and \code{owsa} with the results
+#' @return An object of class \code{data.frame} and \code{twsa} with the results
 #' of the sensitivity analysis. Can be visualized with \code{\link{plot.twsa}}
 #'
 #' @export
 twsa_from_psa <- function(psa_obj, param1 = NULL, param2 = NULL, ranges = NULL,
-                 nsamp = 100,
-                 outcome = c("eff", "cost", "nhb", "nmb", "nhb_loss", "nmb_loss"),
-                 wtp = NULL,
-                 strategies = NULL,
-                 poly.order = 2) {
+                          nsamp = 100,
+                          outcome = c("eff", "cost", "nhb", "nmb", "nhb_loss", "nmb_loss"),
+                          wtp = NULL,
+                          strategies = NULL,
+                          poly.order = 2) {
   outcome <- match.arg(outcome)
   if (inherits(psa_obj, "psa")) {
     if (is.null(param1) || is.null(param2)) {
@@ -50,6 +51,36 @@ twsa_from_psa <- function(psa_obj, param1 = NULL, param2 = NULL, ranges = NULL,
   df_tw
 }
 
+#' Two-way sensitivity analysis (deprecated)
+#'
+#' @description
+#' `twsa()` is deprecated: use [twsa_from_psa()] for a PSA. A deterministic
+#' two-way analysis is run with [run_twsa_det()], which returns `twsa` objects
+#' directly. `twsa()` still works and passes its arguments on, with a
+#' deprecation warning.
+#'
+#' @param sa_obj a `psa` object, or a `dsa_twoway` object.
+#' @inheritParams twsa_from_psa
+#' @return A `twsa` object, as returned by [twsa_from_psa()].
+#' @keywords internal
+#' @export
+twsa <- function(sa_obj, param1 = NULL, param2 = NULL, ranges = NULL,
+                 nsamp = 100,
+                 outcome = c("eff", "cost", "nhb", "nmb", "nhb_loss", "nmb_loss"),
+                 wtp = NULL,
+                 strategies = NULL,
+                 poly.order = 2) {
+  deprecate_soft("1.1.0", "twsa()", "twsa_from_psa()")
+  outcome <- match.arg(outcome)
+  if (inherits(sa_obj, "dsa_twoway")) {
+    create_dsa_twoway_obj(sa_obj, outcome = outcome, wtp = wtp)
+  } else {
+    twsa_from_psa(sa_obj, param1 = param1, param2 = param2, ranges = ranges,
+                  nsamp = nsamp, outcome = outcome, wtp = wtp,
+                  strategies = strategies, poly.order = poly.order)
+  }
+}
+
 
 #' Convert the results of a twoway DSA into an twsa object
 #'
@@ -69,6 +100,7 @@ create_dsa_twoway_obj <- function(dsa_twoway_obj,
                                   outcome = c("eff", "cost", "nhb", "nmb",
                                               "nhb_loss", "nmb_loss"),
                                   wtp = NULL) {
+  outcome <- match.arg(outcome)
   if (inherits(dsa_twoway_obj, "dsa_twoway")) {
     df_params <- dsa_twoway_obj$parameters
     if (is.null(dsa_twoway_obj$effectiveness) && !is.null(dsa_twoway_obj$other_outcome)) {

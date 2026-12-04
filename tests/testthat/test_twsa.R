@@ -56,11 +56,11 @@ test_that("plot.twsa basecase argument", {
 })
 
 # a psa object with both effectiveness and other_outcome must keep using effectiveness
-test_that("twsa() uses effectiveness, not other_outcome, when both are given", {
+test_that("twsa_from_psa() uses effectiveness, not other_outcome, when both are given", {
   psa_other <- make_psa_obj(cancer_psa_data$cost, cancer_psa_data$effectiveness,
                             cancer_psa_data$parameters, cancer_psa_data$strategies,
                             other_outcome = cancer_psa_data$effectiveness * 10)
-  t_ref <- twsa(psa_big, "pFailChemo", "muDieCancer", outcome = "nmb", wtp = 100000)
-  t_other <- twsa(psa_other, "pFailChemo", "muDieCancer", outcome = "nmb", wtp = 100000)
+  t_ref <- twsa_from_psa(psa_big, "pFailChemo", "muDieCancer", outcome = "nmb", wtp = 100000)
+  t_other <- twsa_from_psa(psa_other, "pFailChemo", "muDieCancer", outcome = "nmb", wtp = 100000)
   expect_equal(t_other$outcome_val, t_ref$outcome_val)
 })

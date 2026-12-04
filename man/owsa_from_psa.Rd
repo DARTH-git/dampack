@@ -16,9 +16,9 @@ owsa_from_psa(
 )
 }
 \arguments{
-\item{psa_obj}{sensitivity analysis object;
-either a probabilistic sensitivity analysis (\code{\link{make_psa_obj}}) or
-a deterministic sensitivity analysis object (\code{\link{run_owsa_det}})}
+\item{psa_obj}{probabilistic sensitivity analysis object, from
+\code{\link{make_psa_obj}}. For a deterministic analysis, use
+\code{\link{run_owsa_det}}, which returns \code{owsa} objects directly.}
 
 \item{params}{string vector with the name(s) of the parameter of interest. Defaults to all.}
 

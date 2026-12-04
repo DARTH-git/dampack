@@ -4,12 +4,11 @@
 \alias{calculate_loss}
 \title{A function that is used to calculate NHB and NMB loss outcomes}
 \usage{
-calculate_loss(df_netben, n_strat)
+calculate_loss(df_netben)
 }
 \arguments{
-\item{df_netben}{data frame with the net benefit calculations}
-
-\item{n_strat}{the number of strategies}
+\item{df_netben}{data frame with the net benefit calculations, one row per
+PSA sample and one column per strategy}
 }
 \value{
 a data.frame of the desired outcome values for each strategy

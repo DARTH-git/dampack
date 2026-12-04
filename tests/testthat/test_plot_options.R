@@ -83,7 +83,7 @@ test_that("plot.evppi() plots EVPPI against willingness to pay", {
 })
 
 test_that("owsa_tornado(): data, relative-difference filter, and strategy comparison", {
-  o <- owsa(psa_big, params = c("pFailChemo", "pFailRadio", "cSurg"), outcome = "nmb", wtp = 100000)
+  o <- owsa_from_psa(psa_big, params = c("pFailChemo", "pFailRadio", "cSurg"), outcome = "nmb", wtp = 100000)
   df_t <- owsa_tornado(o, return = "data")
   expect_true(all(c("parameter", "abs_diff", "rel_diff") %in% names(df_t)))
   df_filtered <- owsa_tornado(o, return = "data", min_rel_diff = max(df_t$rel_diff) - 1e-9)

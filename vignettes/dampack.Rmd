@@ -1,8 +1,9 @@
 ---
 title: "Get started with dampack"
-author: "Fernando Alarid-Escudero, Greg Knowlton, Eva Enns, and the DARTH Team"
+author: "Eva Enns, Fernando Alarid-Escudero, and the DARTH Team"
 date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
+bibliography: references.bib
 vignette: >
   %\VignetteIndexEntry{Get started with dampack}
   %\VignetteEngine{knitr::rmarkdown}
@@ -32,7 +33,7 @@ By the end of this vignette, you will be able to:
 
 `cancer_psa_data` contains the output of a PSA of an illustrative model comparing three treatments for cancer: chemotherapy (`"Chemo"`), radiation (`"Radio"`), and surgery (`"Surgery"`). For each of 10,000 sets of sampled parameter values, the dataset contains the resulting health care costs and the effectiveness, in quality-adjusted life-years (QALYs), of each strategy. The dataset contains separate data frames for each data element (parameter values, costs, QALYs; see `?cancer_psa_data` for details). To use `dampack` on your own model's PSA, it should be organized in the same way. You can also generate a PSA dataset with `dampack` for R-based models, as shown in `vignette("psa_generation", package = "dampack")`.
 
-`make_psa_obj()` combines them into a `psa` object, the input of most `dampack` functions. We name the resulting object with the prefix `psa_` following DARTH naming conventions (REF Need for Change).
+`make_psa_obj()` combines them into a `psa` object, the input of most `dampack` functions. We name the resulting object with the prefix `psa_` following DARTH naming conventions as described in @NeedforChange2019.
 
 ```{r}
 library(dampack)
@@ -59,7 +60,7 @@ df_psa_summary
 plot(psa_cancer)
 ```
 
-An incremental cost-effectiveness analysis can be done on the mean outcomes of a PSA using the function `calculate_icers_psa()`. The function returns an `icers` object, which is structured as a typical incremental cost-effectiveness results table. Strategies are ordered from lowest to highest cost, with columns for a strategy's mean cost and effectiveness as well as the incremental cost, incremental effectiveness, and incremental cost-effectiveness ratio for (non-dominated) strategies on the efficient frontier. Dominated strategies are listed at the bottom of the table, with indicators of whether the strategy was eliminated due to strong dominance (`"D"`) or extended domninance (`"ED"`). Applying the `plot()` function to an `icers` objective plots strategies on the cost-effectiveness plane and draws the efficient frontier. For a more in-depth description of cost-effectiveness analysis concepts and calculations see REF Huninck and `vignette("basic_cea", package = "dampack")`
+An incremental cost-effectiveness analysis can be done on the mean outcomes of a PSA using the function `calculate_icers_psa()`. The function returns an `icers` object, which is structured as a typical incremental cost-effectiveness results table. Strategies are ordered from lowest to highest cost, with columns for a strategy's mean cost and effectiveness as well as the incremental cost, incremental effectiveness, and incremental cost-effectiveness ratio for (non-dominated) strategies on the efficient frontier. Dominated strategies are listed at the bottom of the table, with indicators of whether the strategy was eliminated due to strong dominance (`"D"`) or extended domninance (`"ED"`). Applying the `plot()` function to an `icers` objective plots strategies on the cost-effectiveness plane and draws the efficient frontier. For a more in-depth description of cost-effectiveness analysis concepts and calculations see @hunink2014 and `vignette("basic_cea", package = "dampack")`
 
 ```{r}
 # conduct incremental cost-effectiveness analysis and construct icers object

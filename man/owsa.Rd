@@ -16,7 +16,7 @@ owsa(
 )
 }
 \arguments{
-\item{sa_obj}{a `psa` object, or a `dsa_oneway` object.}
+\item{sa_obj}{a \code{psa} object, or a \code{dsa_oneway} object.}
 
 \item{params}{string vector with the name(s) of the parameter of interest. Defaults to all.}
 
@@ -40,12 +40,13 @@ used in internal function calls of metamodel within other VOI functions.}
 Default: 2}
 }
 \value{
-An `owsa` object, as returned by [owsa_from_psa()].
+An \code{owsa} object, as returned by \code{\link[=owsa_from_psa]{owsa_from_psa()}} or
+\code{\link[=owsa_from_dsa]{owsa_from_dsa()}}.
 }
 \description{
-`owsa()` is deprecated: use [owsa_from_psa()] for a PSA. A deterministic
-one-way analysis is run with [run_owsa_det()], which returns `owsa` objects
-directly. `owsa()` still works and passes its arguments on, with a
+\code{owsa()} is deprecated: use \code{\link[=owsa_from_psa]{owsa_from_psa()}} for a PSA object and
+\code{\link[=owsa_from_dsa]{owsa_from_dsa()}} for a \code{dsa_oneway} object. \code{\link[=run_owsa_det]{run_owsa_det()}} returns \code{owsa}
+objects directly. \code{owsa()} still works and passes its arguments on, with a
 deprecation warning.
 }
 \keyword{internal}

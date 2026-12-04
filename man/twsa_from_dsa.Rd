@@ -2,7 +2,7 @@
 % Please edit documentation in R/twsa.R
 \name{twsa_from_dsa}
 \alias{twsa_from_dsa}
-\title{Convert the results of a twoway DSA into an twsa object}
+\title{Two-way sensitivity analysis from a deterministic analysis}
 \usage{
 twsa_from_dsa(
   dsa_twoway_obj,
@@ -11,20 +11,36 @@ twsa_from_dsa(
 )
 }
 \arguments{
-\item{dsa_twoway_obj}{a dsa_twoway object}
+\item{dsa_twoway_obj}{a \code{dsa_twoway} object, from
+\code{\link{create_dsa_twoway}}.}
 
-\item{outcome}{called internally, usually "eff"}
+\item{outcome}{either effectiveness ("eff"), cost ("cost"), net health benefit ("nhb"),
+net monetary benefit ("nmb"), or the opportunity loss in terms of NHB or
+NMB ("nhb_loss" and "nmb_loss", respectively). "nmb_loss_voi" and "nhb_loss_voi" are only
+used in internal function calls of metamodel within other VOI functions.}
 
-\item{wtp}{default NULL, but needed to be supplied to calculate_outcome
-function}
+\item{wtp}{if outcome is NHB or NMB (or the associated loss), must provide the willingness-to-pay threshold}
 }
 \value{
 An object of class \code{data.frame} and \code{twsa} with the results
 of the sensitivity analysis. Can be visualized with \code{\link{plot.twsa}}
 }
 \description{
-This function uses the DSA results directly to show how the selected outcome
-varies as a function of the input parameter of interest. It is called
-internally by \code{\link{run_twsa_det}} and should not be called by the user.
+Turns the results of a two-way deterministic sensitivity analysis, stored in
+a \code{dsa_twoway} object, into a \code{twsa} object. The outcome is
+computed directly from the model results at each combination of parameter
+values, with no metamodel. Use it when you ran the model yourself and built
+the object with \code{\link{create_dsa_twoway}}; \code{\link{run_twsa_det}}
+already returns \code{twsa} objects.
 }
-\keyword{internal}
+\examples{
+df_params <- expand.grid(p_cure = seq(0, 1, by = 0.25),
+                         c_new = c(2000, 4000, 6000))
+df_eff <- data.frame(Standard = 10 + 0 * df_params$p_cure,
+                     New = 9 + 2 * df_params$p_cure)
+df_cost <- data.frame(Standard = 1000 + 0 * df_params$c_new,
+                      New = df_params$c_new)
+dsa <- create_dsa_twoway(df_params, df_eff, c("Standard", "New"), df_cost)
+tw <- twsa_from_dsa(dsa, outcome = "nmb", wtp = 5000)
+plot(tw)
+}

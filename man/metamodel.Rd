@@ -64,6 +64,6 @@ is created with these two parameters for each strategy in \code{strategies}.
 \seealso{
 \code{\link{predict.metamodel}},
 \code{\link{make_psa_obj}},
-\code{\link{owsa}},
-\code{\link{twsa}}
+\code{\link{owsa_from_psa}},
+\code{\link{twsa_from_psa}}
 }

@@ -42,11 +42,11 @@ the \code{strategies} vector.}
 \item{currency}{symbol for the currency being used (ex. "$", "£")}
 }
 \value{
-a class \code{dsa_oneway} object that can be passed to the \code{\link{owsa}} function
+a class \code{dsa_oneway} object that can be passed to the \code{\link{owsa_from_dsa}} function
 to visualize the one-way sensitivity analyses contained in the object.
 }
 \description{
 The object returned by this function can be passed to
-\code{\link{owsa}} to do a one-way sensitivity analysis on each
+\code{\link{owsa_from_dsa}} to do a one-way sensitivity analysis on each
 parameter of interest.
 }

@@ -1,7 +1,7 @@
 #' Create one-way deterministic sensitivity analysis object
 #'
 #' @description The object returned by this function can be passed to
-#' \code{\link{owsa}} to do a one-way sensitivity analysis on each
+#' \code{\link{owsa_from_dsa}} to do a one-way sensitivity analysis on each
 #' parameter of interest.
 #'
 #' @inheritParams create_sa
@@ -18,7 +18,7 @@
 #' ...            \tab ... \cr
 #' }
 #'
-#' @return a class \code{dsa_oneway} object that can be passed to the \code{\link{owsa}} function
+#' @return a class \code{dsa_oneway} object that can be passed to the \code{\link{owsa_from_dsa}} function
 #' to visualize the one-way sensitivity analyses contained in the object.
 #' @export
 create_dsa_oneway <- function(parameters, effectiveness = NULL, strategies,

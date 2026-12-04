@@ -7,7 +7,8 @@
 #'
 #' @param psa_obj probabilistic sensitivity analysis object, from
 #' \code{\link{make_psa_obj}}. For a deterministic analysis, use
-#' \code{\link{run_owsa_det}}, which returns \code{owsa} objects directly.
+#' \code{\link{run_owsa_det}}, which returns \code{owsa} objects directly, or
+#' \code{\link{owsa_from_dsa}} for a \code{dsa_oneway} object.
 #' @param nsamp number of samples to take from the ranges
 #' @inheritParams metamodel
 #' @inheritParams predict.metamodel
@@ -47,14 +48,16 @@ owsa_from_psa <- function(psa_obj, params = NULL, ranges = NULL, nsamp = 100,
 #' One-way sensitivity analysis (deprecated)
 #'
 #' @description
-#' `owsa()` is deprecated: use [owsa_from_psa()] for a PSA. A deterministic
-#' one-way analysis is run with [run_owsa_det()], which returns `owsa` objects
-#' directly. `owsa()` still works and passes its arguments on, with a
+#' `owsa()` is deprecated: use [owsa_from_psa()] for a PSA object and
+#' [owsa_from_dsa()] for a `dsa_oneway` object. [run_owsa_det()] returns `owsa`
+#' objects directly. `owsa()` still works and passes its arguments on, with a
 #' deprecation warning.
 #'
 #' @param sa_obj a `psa` object, or a `dsa_oneway` object.
 #' @inheritParams owsa_from_psa
-#' @return An `owsa` object, as returned by [owsa_from_psa()].
+#' @return An `owsa` object, as returned by [owsa_from_psa()] or
+#' [owsa_from_dsa()].
+#' @md
 #' @keywords internal
 #' @export
 owsa <- function(sa_obj, params = NULL, ranges = NULL, nsamp = 100,
@@ -62,11 +65,12 @@ owsa <- function(sa_obj, params = NULL, ranges = NULL, nsamp = 100,
                  wtp = NULL,
                  strategies = NULL,
                  poly.order = 2) {
-  deprecate_soft("1.1.0", "owsa()", "owsa_from_psa()")
   outcome <- match.arg(outcome)
   if (inherits(sa_obj, "dsa_oneway")) {
+    deprecate_soft("1.1.0", "owsa()", "owsa_from_dsa()")
     owsa_from_dsa(sa_obj, outcome = outcome, wtp = wtp)
   } else {
+    deprecate_soft("1.1.0", "owsa()", "owsa_from_psa()")
     owsa_from_psa(sa_obj, params = params, ranges = ranges, nsamp = nsamp,
                   outcome = outcome, wtp = wtp, strategies = strategies,
                   poly.order = poly.order)
@@ -74,21 +78,32 @@ owsa <- function(sa_obj, params = NULL, ranges = NULL, nsamp = 100,
 }
 
 
-#' Convert the results of a oneway DSA into an owsa object
+#' One-way sensitivity analysis from a deterministic analysis
 #'
-#' This function uses the DSA results directly to show how the selected outcome
-#' varies as a function of the input parameter of interest. It is called
-#' internally by \code{\link{run_owsa_det}} and should not be called by the user.
+#' Turns the results of a one-way deterministic sensitivity analysis, stored in
+#' a \code{dsa_oneway} object, into an \code{owsa} object. The outcome is
+#' computed directly from the model results at each parameter value, with no
+#' metamodel. Use it when you ran the model yourself and built the object with
+#' \code{\link{create_dsa_oneway}}; \code{\link{run_owsa_det}} already returns
+#' \code{owsa} objects.
 #'
-#' @param dsa_oneway_obj a dsa_oneway object
-#' @param outcome called internally, usually "eff"
-#' @param wtp default NULL, but needed to be supplied to calculate_outcome
-#' function
+#' @param dsa_oneway_obj a \code{dsa_oneway} object, from
+#' \code{\link{create_dsa_oneway}}.
+#' @inheritParams owsa_from_psa
 #'
 #' @returns An object of class \code{data.frame} and \code{owsa} with the results
 #' of the sensitivity analysis. Can be visualized with \code{\link{plot.owsa},
 #' \link{owsa_tornado}, and \link{owsa_opt_strat}}
-#' @keywords internal
+#' @examples
+#' df_params <- data.frame(parameter = "p_cure", paramval = seq(0, 1, by = 0.25))
+#' df_eff <- data.frame(Standard = 10 + 0 * df_params$paramval,
+#'                      New = 9 + 2 * df_params$paramval)
+#' df_cost <- data.frame(Standard = 1000 + 0 * df_params$paramval,
+#'                       New = 5000 + 0 * df_params$paramval)
+#' dsa <- create_dsa_oneway(df_params, df_eff, c("Standard", "New"), df_cost)
+#' o <- owsa_from_dsa(dsa, outcome = "nmb", wtp = 5000)
+#' plot(o)
+#' @export
 owsa_from_dsa <- function(dsa_oneway_obj,
                           outcome = c("eff", "cost", "nhb", "nmb",
                                       "nhb_loss", "nmb_loss"),

@@ -6,7 +6,8 @@
 #'
 #' @param psa_obj probabilistic sensitivity analysis object, from
 #' \code{\link{make_psa_obj}}. For a deterministic analysis, use
-#' \code{\link{run_twsa_det}}, which returns \code{twsa} objects directly.
+#' \code{\link{run_twsa_det}}, which returns \code{twsa} objects directly, or
+#' \code{\link{twsa_from_dsa}} for a \code{dsa_twoway} object.
 #' @param param1 String with the name of the first parameter of interest
 #' @param param2 String with the name of the second parameter of interest
 
@@ -54,14 +55,16 @@ twsa_from_psa <- function(psa_obj, param1 = NULL, param2 = NULL, ranges = NULL,
 #' Two-way sensitivity analysis (deprecated)
 #'
 #' @description
-#' `twsa()` is deprecated: use [twsa_from_psa()] for a PSA. A deterministic
-#' two-way analysis is run with [run_twsa_det()], which returns `twsa` objects
-#' directly. `twsa()` still works and passes its arguments on, with a
+#' `twsa()` is deprecated: use [twsa_from_psa()] for a PSA object and
+#' [twsa_from_dsa()] for a `dsa_twoway` object. [run_twsa_det()] returns `twsa`
+#' objects directly. `twsa()` still works and passes its arguments on, with a
 #' deprecation warning.
 #'
 #' @param sa_obj a `psa` object, or a `dsa_twoway` object.
 #' @inheritParams twsa_from_psa
-#' @return A `twsa` object, as returned by [twsa_from_psa()].
+#' @return A `twsa` object, as returned by [twsa_from_psa()] or
+#' [twsa_from_dsa()].
+#' @md
 #' @keywords internal
 #' @export
 twsa <- function(sa_obj, param1 = NULL, param2 = NULL, ranges = NULL,
@@ -70,11 +73,12 @@ twsa <- function(sa_obj, param1 = NULL, param2 = NULL, ranges = NULL,
                  wtp = NULL,
                  strategies = NULL,
                  poly.order = 2) {
-  deprecate_soft("1.1.0", "twsa()", "twsa_from_psa()")
   outcome <- match.arg(outcome)
   if (inherits(sa_obj, "dsa_twoway")) {
+    deprecate_soft("1.1.0", "twsa()", "twsa_from_dsa()")
     twsa_from_dsa(sa_obj, outcome = outcome, wtp = wtp)
   } else {
+    deprecate_soft("1.1.0", "twsa()", "twsa_from_psa()")
     twsa_from_psa(sa_obj, param1 = param1, param2 = param2, ranges = ranges,
                   nsamp = nsamp, outcome = outcome, wtp = wtp,
                   strategies = strategies, poly.order = poly.order)
@@ -82,20 +86,32 @@ twsa <- function(sa_obj, param1 = NULL, param2 = NULL, ranges = NULL,
 }
 
 
-#' Convert the results of a twoway DSA into an twsa object
+#' Two-way sensitivity analysis from a deterministic analysis
 #'
-#' This function uses the DSA results directly to show how the selected outcome
-#' varies as a function of the input parameter of interest. It is called
-#' internally by \code{\link{run_twsa_det}} and should not be called by the user.
+#' Turns the results of a two-way deterministic sensitivity analysis, stored in
+#' a \code{dsa_twoway} object, into a \code{twsa} object. The outcome is
+#' computed directly from the model results at each combination of parameter
+#' values, with no metamodel. Use it when you ran the model yourself and built
+#' the object with \code{\link{create_dsa_twoway}}; \code{\link{run_twsa_det}}
+#' already returns \code{twsa} objects.
 #'
-#' @param dsa_twoway_obj a dsa_twoway object
-#' @param outcome called internally, usually "eff"
-#' @param wtp default NULL, but needed to be supplied to calculate_outcome
-#' function
+#' @param dsa_twoway_obj a \code{dsa_twoway} object, from
+#' \code{\link{create_dsa_twoway}}.
+#' @inheritParams twsa_from_psa
 #'
 #' @return An object of class \code{data.frame} and \code{twsa} with the results
 #' of the sensitivity analysis. Can be visualized with \code{\link{plot.twsa}}
-#' @keywords internal
+#' @examples
+#' df_params <- expand.grid(p_cure = seq(0, 1, by = 0.25),
+#'                          c_new = c(2000, 4000, 6000))
+#' df_eff <- data.frame(Standard = 10 + 0 * df_params$p_cure,
+#'                      New = 9 + 2 * df_params$p_cure)
+#' df_cost <- data.frame(Standard = 1000 + 0 * df_params$c_new,
+#'                       New = df_params$c_new)
+#' dsa <- create_dsa_twoway(df_params, df_eff, c("Standard", "New"), df_cost)
+#' tw <- twsa_from_dsa(dsa, outcome = "nmb", wtp = 5000)
+#' plot(tw)
+#' @export
 twsa_from_dsa <- function(dsa_twoway_obj,
                           outcome = c("eff", "cost", "nhb", "nmb",
                                       "nhb_loss", "nmb_loss"),
@@ -129,6 +145,8 @@ twsa_from_dsa <- function(dsa_twoway_obj,
     names(df_tw)[1:2] <- v_parnames
     # make strategies in twsa object into ordered factors
     df_tw$strategy <- factor(df_tw$strategy, levels = v_strategies, ordered = TRUE)
+  } else {
+    stop("dsa_twoway_obj must have class 'dsa_twoway'")
   }
 
   # define classes

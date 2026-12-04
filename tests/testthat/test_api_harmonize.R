@@ -86,12 +86,24 @@ test_that("owsa() and twsa() still accept deterministic objects, deprecated", {
   df_e <- data.frame(s1 = df_p$paramval, s2 = 1 - df_p$paramval)
   df_c <- data.frame(s1 = 1000 * df_p$paramval, s2 = 500 + 0 * df_p$paramval)
   dsa_ow <- create_dsa_oneway(df_p, df_e, c("s1", "s2"), df_c)
-  lifecycle::expect_deprecated(o_old <- owsa(dsa_ow, outcome = "nmb", wtp = 1e4))
+  # the message must point to the replacement that accepts this object
+  lifecycle::expect_deprecated(o_old <- owsa(dsa_ow, outcome = "nmb", wtp = 1e4),
+                               "owsa_from_dsa")
   expect_identical(o_old, owsa_from_dsa(dsa_ow, outcome = "nmb", wtp = 1e4))
 
   df_p2 <- expand.grid(p1 = c(0, 1), p2 = c(0, 1))
   df_e2 <- data.frame(s1 = df_p2$p1 + df_p2$p2, s2 = 1 - df_p2$p1)
   dsa_tw <- create_dsa_twoway(df_p2, df_e2, c("s1", "s2"))
-  lifecycle::expect_deprecated(t_old <- twsa(dsa_tw))
+  lifecycle::expect_deprecated(t_old <- twsa(dsa_tw), "twsa_from_dsa")
   expect_identical(t_old, twsa_from_dsa(dsa_tw))
+})
+
+test_that("the *_from_dsa() and *_from_psa() functions reject the wrong object", {
+  df_p <- data.frame(parameter = "p1", paramval = c(0, 1))
+  dsa_ow <- create_dsa_oneway(df_p, data.frame(s1 = c(0, 1), s2 = 0.5), c("s1", "s2"))
+  df_p2 <- expand.grid(p1 = c(0, 1), p2 = c(0, 1))
+  dsa_tw <- create_dsa_twoway(df_p2, data.frame(s1 = df_p2$p1, s2 = df_p2$p2), c("s1", "s2"))
+  expect_error(owsa_from_dsa(dsa_tw), "must have class 'dsa_oneway'")
+  expect_error(twsa_from_dsa(dsa_ow), "must have class 'dsa_twoway'")
+  expect_error(owsa_from_psa(dsa_ow), "must have class 'psa'")
 })

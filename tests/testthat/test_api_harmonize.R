@@ -87,11 +87,11 @@ test_that("owsa() and twsa() still accept deterministic objects, deprecated", {
   df_c <- data.frame(s1 = 1000 * df_p$paramval, s2 = 500 + 0 * df_p$paramval)
   dsa_ow <- create_dsa_oneway(df_p, df_e, c("s1", "s2"), df_c)
   lifecycle::expect_deprecated(o_old <- owsa(dsa_ow, outcome = "nmb", wtp = 1e4))
-  expect_identical(o_old, create_dsa_oneway_obj(dsa_ow, outcome = "nmb", wtp = 1e4))
+  expect_identical(o_old, owsa_from_dsa(dsa_ow, outcome = "nmb", wtp = 1e4))
 
   df_p2 <- expand.grid(p1 = c(0, 1), p2 = c(0, 1))
   df_e2 <- data.frame(s1 = df_p2$p1 + df_p2$p2, s2 = 1 - df_p2$p1)
   dsa_tw <- create_dsa_twoway(df_p2, df_e2, c("s1", "s2"))
   lifecycle::expect_deprecated(t_old <- twsa(dsa_tw))
-  expect_identical(t_old, create_dsa_twoway_obj(dsa_tw))
+  expect_identical(t_old, twsa_from_dsa(dsa_tw))
 })

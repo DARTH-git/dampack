@@ -39,10 +39,10 @@ test_that("dsa prints", {
 
 # twsa() on a dsa_twoway object resolved the default outcome only in the psa branch, so
 # calling it without `outcome` failed with "'arg' must be of length 1" (#210). That path is
-# now create_dsa_twoway_obj() (#285)
-test_that("create_dsa_twoway_obj() works with the default outcome", {
+# now twsa_from_dsa() (#285)
+test_that("twsa_from_dsa() works with the default outcome", {
   dsa <- create_dsa_twoway(params, effect, strategies, cost)
-  tw <- create_dsa_twoway_obj(dsa)
+  tw <- twsa_from_dsa(dsa)
   expect_s3_class(tw, "twsa")
   expect_equal(tw$outcome_val[tw$strategy == "s1"], effect$s1)
 })

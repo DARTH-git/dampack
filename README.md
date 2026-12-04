@@ -65,9 +65,10 @@ scientists, health economists, and students.
   2018](https://doi.org/10.1177/0272989X17715627)). Both work from the
   PSA sample you already have, so no further model runs are needed.
 - **Deterministic sensitivity analysis.** One-way and two-way analyses
-  come either from the PSA, through metamodels (`owsa()`, `twsa()`), or
-  from running your model directly (`run_owsa_det()`, `run_twsa_det()`),
-  with tornado diagrams and optimal-strategy plots.
+  come either from the PSA, through metamodels (`owsa_from_psa()`,
+  `twsa_from_psa()`), or from running your model directly
+  (`run_owsa_det()`, `run_twsa_det()`), with tornado diagrams and
+  optimal-strategy plots.
 - **PSA inputs.** `gen_psa_samp()` draws parameter samples from common
   distributions, helpers such as `beta_params()` and `gamma_params()`
   convert means and standard deviations into distribution parameters,

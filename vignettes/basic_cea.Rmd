@@ -22,6 +22,16 @@ knitr::opts_chunk$set(
 )
 ```
 
+This vignette provides an in-depth description of how to use `dampack` to conduct a cost-effectiveness analysis of a set of strategies, illustrated with two different examples. 
+
+By the end of this vignette, you will be able to:
+
+- conduct an incremental CEA from strategy cost and effectiveness data or from a probabilistic sensitivity analysis dataset;
+- interpret incremental CEA results from an `icers` object;
+- generate standard cost-effectiveness plots to visualize incremental CEA results and modify them using plot options and `ggplot` functionality;
+- calculate pairwise cost-effectiveness results using a reference strategy.
+
+
 # Background
 
 Cost-effectiveness analysis (CEA) is one form of economic evaluation that compares the cost, effectiveness, and efficiency of a set of mutually exclusive strategies in generating desired benefits. The goal of cost-effectiveness analysis is to identify the strategy that yields that greatest benefit at an acceptable level of efficiency. Benefit is often measured in terms of quality-adjusted life-years (QALYs); however, life-years, infections or cases averted, or other positive health outcome measures could be used, depending on the goals of the decision maker. Costs reflect the cost of implementing the strategy, as well as any relevant downstream costs. The determination of which costs to include depends on the perspective of the analysis. For a more in-depth explanation of cost-effectiveness analysis, see:

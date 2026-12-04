@@ -17,7 +17,7 @@ twsa(
 )
 }
 \arguments{
-\item{sa_obj}{a `psa` object, or a `dsa_twoway` object.}
+\item{sa_obj}{a \code{psa} object, or a \code{dsa_twoway} object.}
 
 \item{param1}{String with the name of the first parameter of interest}
 
@@ -43,12 +43,13 @@ used in internal function calls of metamodel within other VOI functions.}
 Default: 2}
 }
 \value{
-A `twsa` object, as returned by [twsa_from_psa()].
+A \code{twsa} object, as returned by \code{\link[=twsa_from_psa]{twsa_from_psa()}} or
+\code{\link[=twsa_from_dsa]{twsa_from_dsa()}}.
 }
 \description{
-`twsa()` is deprecated: use [twsa_from_psa()] for a PSA. A deterministic
-two-way analysis is run with [run_twsa_det()], which returns `twsa` objects
-directly. `twsa()` still works and passes its arguments on, with a
+\code{twsa()} is deprecated: use \code{\link[=twsa_from_psa]{twsa_from_psa()}} for a PSA object and
+\code{\link[=twsa_from_dsa]{twsa_from_dsa()}} for a \code{dsa_twoway} object. \code{\link[=run_twsa_det]{run_twsa_det()}} returns \code{twsa}
+objects directly. \code{twsa()} still works and passes its arguments on, with a
 deprecation warning.
 }
 \keyword{internal}

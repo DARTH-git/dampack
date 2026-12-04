@@ -19,7 +19,8 @@ twsa_from_psa(
 \arguments{
 \item{psa_obj}{probabilistic sensitivity analysis object, from
 \code{\link{make_psa_obj}}. For a deterministic analysis, use
-\code{\link{run_twsa_det}}, which returns \code{twsa} objects directly.}
+\code{\link{run_twsa_det}}, which returns \code{twsa} objects directly, or
+\code{\link{twsa_from_dsa}} for a \code{dsa_twoway} object.}
 
 \item{param1}{String with the name of the first parameter of interest}
 

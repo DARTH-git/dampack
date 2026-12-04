@@ -2,7 +2,7 @@
 % Please edit documentation in R/dsa_twoway.R
 \name{create_dsa_twoway}
 \alias{create_dsa_twoway}
-\title{Create one-way deterministic sensitivity analysis object}
+\title{Create two-way deterministic sensitivity analysis object}
 \usage{
 create_dsa_twoway(
   parameters,
@@ -41,11 +41,11 @@ the \code{strategies} vector.}
 \item{currency}{symbol for the currency being used (ex. "$", "£")}
 }
 \value{
-a class \code{dsa_twoway} object that can be passed to the \code{\link{twsa}} function
+a class \code{dsa_twoway} object that can be passed to the \code{\link{twsa_from_dsa}} function
 to visualize the two-way sensitivity analysis contained in the object.
 }
 \description{
 The object returned by this function can be passed to
-\code{\link{owsa}} to do a one-way sensitivity analysis on each
-parameter of interest.
+\code{\link{twsa_from_dsa}} to do a two-way sensitivity analysis on the
+two parameters of interest.
 }

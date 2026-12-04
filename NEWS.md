@@ -23,7 +23,7 @@
 ## Superseded
 
 - `ceac()` now takes the `psa` object first, like `calc_exp_loss()` and `calc_evpi()`: `ceac(psa, wtp)`. The old positional order `ceac(wtp, psa)` still works but gives a soft deprecation warning; named arguments work in either order (#214).
-- `owsa()` and `twsa()` are deprecated in favor of `owsa_from_psa()` and `twsa_from_psa()`, which derive one-way and two-way sensitivity analyses from a PSA. Deterministic analyses are run with `run_owsa_det()` and `run_twsa_det()`, as before. The old functions still work, on both PSA and deterministic objects, with a soft deprecation warning (#285).
+- `owsa()` and `twsa()` are deprecated in favor of `owsa_from_psa()` and `twsa_from_psa()`, which derive one-way and two-way sensitivity analyses from a PSA, and `owsa_from_dsa()` and `twsa_from_dsa()`, which do the same for a deterministic analysis built with `create_dsa_oneway()` or `create_dsa_twoway()`. `run_owsa_det()` and `run_twsa_det()` work as before. The old functions still work, on both PSA and deterministic objects, with a soft deprecation warning that names the right replacement (#285).
 - `plot.owsa(size = )` and `plot.exp_loss(lsize = )` are deprecated in favor of `linewidth`; the old arguments still work, with a soft deprecation warning (#214).
 - `example_psa` and `example_psa_obj` are superseded by `cancer_psa_data`, which contains the same PSA samples. Both remain available for backward compatibility and will be removed in dampack 2.0. They are now rebuilt from `cancer_psa_data` when the package is installed, so the samples are stored only once.
 

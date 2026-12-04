@@ -58,8 +58,8 @@ Using this object, you may calculate:
   \item Cost-effectiveness acceptability curves (\code{\link{ceac}})
   \item Expected value of perfect information (\code{\link{calc_evpi}})
   \item Expected loss (\code{\link{calc_exp_loss}})
-  \item One-way sensitivity analysis (\code{\link{owsa}})
-  \item Two-way sensitivity analysis (\code{\link{twsa}})
+  \item One-way sensitivity analysis (\code{\link{owsa_from_psa}})
+  \item Two-way sensitivity analysis (\code{\link{twsa_from_psa}})
   \item Metamodels (\code{\link{metamodel}})
 }
 

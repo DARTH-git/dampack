@@ -2,7 +2,7 @@
 % Please edit documentation in R/owsa.R
 \name{owsa_from_dsa}
 \alias{owsa_from_dsa}
-\title{Convert the results of a oneway DSA into an owsa object}
+\title{One-way sensitivity analysis from a deterministic analysis}
 \usage{
 owsa_from_dsa(
   dsa_oneway_obj,
@@ -11,12 +11,15 @@ owsa_from_dsa(
 )
 }
 \arguments{
-\item{dsa_oneway_obj}{a dsa_oneway object}
+\item{dsa_oneway_obj}{a \code{dsa_oneway} object, from
+\code{\link{create_dsa_oneway}}.}
 
-\item{outcome}{called internally, usually "eff"}
+\item{outcome}{either effectiveness ("eff"), cost ("cost"), net health benefit ("nhb"),
+net monetary benefit ("nmb"), or the opportunity loss in terms of NHB or
+NMB ("nhb_loss" and "nmb_loss", respectively). "nmb_loss_voi" and "nhb_loss_voi" are only
+used in internal function calls of metamodel within other VOI functions.}
 
-\item{wtp}{default NULL, but needed to be supplied to calculate_outcome
-function}
+\item{wtp}{if outcome is NHB or NMB (or the associated loss), must provide the willingness-to-pay threshold}
 }
 \value{
 An object of class \code{data.frame} and \code{owsa} with the results
@@ -24,8 +27,20 @@ of the sensitivity analysis. Can be visualized with \code{\link{plot.owsa},
 \link{owsa_tornado}, and \link{owsa_opt_strat}}
 }
 \description{
-This function uses the DSA results directly to show how the selected outcome
-varies as a function of the input parameter of interest. It is called
-internally by \code{\link{run_owsa_det}} and should not be called by the user.
+Turns the results of a one-way deterministic sensitivity analysis, stored in
+a \code{dsa_oneway} object, into an \code{owsa} object. The outcome is
+computed directly from the model results at each parameter value, with no
+metamodel. Use it when you ran the model yourself and built the object with
+\code{\link{create_dsa_oneway}}; \code{\link{run_owsa_det}} already returns
+\code{owsa} objects.
 }
-\keyword{internal}
+\examples{
+df_params <- data.frame(parameter = "p_cure", paramval = seq(0, 1, by = 0.25))
+df_eff <- data.frame(Standard = 10 + 0 * df_params$paramval,
+                     New = 9 + 2 * df_params$paramval)
+df_cost <- data.frame(Standard = 1000 + 0 * df_params$paramval,
+                      New = 5000 + 0 * df_params$paramval)
+dsa <- create_dsa_oneway(df_params, df_eff, c("Standard", "New"), df_cost)
+o <- owsa_from_dsa(dsa, outcome = "nmb", wtp = 5000)
+plot(o)
+}

@@ -31,8 +31,8 @@
 #' @seealso
 #' \code{\link{predict.metamodel}},
 #' \code{\link{make_psa_obj}},
-#' \code{\link{owsa}},
-#' \code{\link{twsa}}
+#' \code{\link{owsa_from_psa}},
+#' \code{\link{twsa_from_psa}}
 #'
 #' @importFrom stats as.formula formula getCall lm
 #' @export

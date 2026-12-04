@@ -20,7 +20,8 @@
 #' @param progress \code{TRUE} or \code{FALSE} for whether or not function progress
 #' should be displayed in console.
 #'
-#' @return A list containing 1) a data.frame with WTP thresholds and corresponding EVPPIs
+#' @return An object of class \code{dampack_evppi} (which also inherits from
+#' \code{evppi}): a list containing 1) a data.frame with WTP thresholds and corresponding EVPPIs
 #' for the selected parameters and 2) a list of metamodels used to estimate EVPPI for each
 #' strategy at each willingness to pay threshold.
 #'
@@ -172,7 +173,9 @@ calc_evppi <- function(psa,
   df_evppi <- data.frame("WTP" = wtp, "EVPPI" = v_evppi)
 
   evppi_ls <- list(df_evppi = df_evppi, metamodel_ls = l_mms)
-  class(evppi_ls) <- c("evppi")
+  # "dampack_evppi" first, so plot() reaches dampack's method even when another
+  # package, such as voi or BCEA, registers its own plot.evppi()
+  class(evppi_ls) <- c("dampack_evppi", "evppi")
   attr(evppi_ls, "currency") <- psa$currency
   attr(evppi_ls, "outcome") <- outcome_input
   evppi_ls
@@ -181,9 +184,9 @@ calc_evppi <- function(psa,
 #' Plot of Expected Value of Partial Perfect Information (EVPPI)
 #'
 #' @description
-#' Plots the \code{evppi} object created by \code{\link{calc_evppi}}.
+#' Plots the \code{dampack_evppi} object created by \code{\link{calc_evppi}}.
 #'
-#' @param x object of class \code{evppi}, produced by function
+#' @param x object of class \code{dampack_evppi}, produced by function
 #'  \code{\link{calc_evppi}}
 #' @param currency string with currency used in the cost-effectiveness analysis (CEA).
 #'  Default: the currency of the PSA the results were computed from (or $), but it could be any
@@ -207,20 +210,21 @@ calc_evppi <- function(psa,
 #'
 #' # ggplot2 layers can be added to the plot
 #' plot(l_evppi, n_x_ticks = 5) + ggtitle("EVPPI of pFailChemo")
+#' @aliases plot.evppi
 #' @import ggplot2
 #' @importFrom scales comma
 #' @export
-plot.evppi <- function(x,
-                       txtsize = 12,
-                       currency = NULL,
-                       effect_units = "QALYs",
-                       n_y_ticks = 8,
-                       n_x_ticks = 20,
-                       xbreaks = NULL,
-                       ybreaks = NULL,
-                       xlim = c(0, NA),
-                       ylim = NULL,
-                       ...) {
+plot.dampack_evppi <- function(x,
+                               txtsize = 12,
+                               currency = NULL,
+                               effect_units = "QALYs",
+                               n_y_ticks = 8,
+                               n_x_ticks = 20,
+                               xbreaks = NULL,
+                               ybreaks = NULL,
+                               xlim = c(0, NA),
+                               ylim = NULL,
+                               ...) {
   WTP_thou <- EVPPI <- NULL
   currency <- resolve_currency(currency, x)
   v_units <- voi_units(x, currency, effect_units)

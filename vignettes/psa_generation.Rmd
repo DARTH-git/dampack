@@ -23,7 +23,7 @@ knitr::opts_chunk$set(
 
 # Overview
 
-This vignette explains how to use `dampack` to generate your own PSA using only a decision analytic model and information about the distributions that define your model parameters of interest. If both costs and effects are calculated within the decision model, the resulting `psa` object will be compatible with all of `dampack`'s PSA analysis functions, which are explained at length in the `psa_analysis` vignette (type `vignette("psa_generation", package = "dampack")` in the console to view this vignette).
+This vignette explains how to use `dampack` to generate your own PSA using only a decision analytic model and information about the distributions that define your model parameters of interest. If both costs and effects are calculated within the decision model, the resulting `psa` object will be compatible with all of `dampack`'s PSA analysis functions, which are explained at length in the `psa_analysis` vignette (type `vignette("psa_analysis", package = "dampack")` in the console to view this vignette).
 
 ## Decision Model Format
 
@@ -230,16 +230,19 @@ The `gen_psa_samp` function creates a `data.frame` of parameter value samples ba
 
 `gen_psa_samp` has five arguments: `params` is a vector containing the names of each parameter to be varied in the PSA; `dists` is a vector of the same length indicating which type of distribution this parameter will be drawn from; `parameterization_types` is a vector indicating the format of how these parameter distributions are defined; `dists_params` is a list of vectors, where each element of the list contains the values necessary to define the distribution for a parameter based upon its corresponding element of `dists` and `parameterization_types`; and finally, `nsamp` is a numeric value indicating the number of PSA samples to be generated. 
 
-Details about the allowable distributions, their parameterization types and the corresponding formats for `dists_params` can be found in the help documentation by typing `?gen_psa_samp` in the console. Within the example below, the first parameter in the PSA, `"p_HS1"`, follows a `"beta"` distribution, which has an `"a, b"` parameterization type (which stands for alpha, beta), and the two values for alpha and beta are `30` and `170`, respectively. If the user does not possess estimates for the alpha and beta parameters for the beta distribution but does have estimates for the mean and standard deviation of `"p_HS1"`, they also could choose to parameterize this distribution using `parameterization_types = "mean, sd"`. In this case, the first element of the dists_params list would need to be a numeric vector of length 2 containing the estimated mean and standard deviation for `"p_HS1"`. `dampack` would then use a method-of-moments estimator to calculate an alpha and beta parameter for this distribution from which the PSA sample values are drawn.
+Details about the allowable distributions, their parameterization types and the corresponding formats for `dists_params` can be found in the help documentation by typing `?gen_psa_samp` in the console. Within the example below, the first parameter in the PSA, `"p_HS1"`, follows a `"beta"` distribution, which has an `"a, b"` parameterization type (which stands for alpha, beta), and the two values for alpha and beta are `7.5` and `42.5`, respectively. If the user does not possess estimates for the alpha and beta parameters for the beta distribution but does have estimates for the mean and standard deviation of `"p_HS1"`, they also could choose to parameterize this distribution using `parameterization_types = "mean, sd"`. In this case, the first element of the dists_params list would need to be a numeric vector of length 2 containing the estimated mean and standard deviation for `"p_HS1"`. `dampack` would then use a method-of-moments estimator to calculate an alpha and beta parameter for this distribution from which the PSA sample values are drawn.
+
+Probabilities of competing transitions out of the same state must be sampled jointly. Someone in Sick who survives the cycle either recovers to Healthy (`p_S1H`), progresses to Sicker (`p_S1S2`), or stays in Sick (`p_S1S1`), so these three probabilities must sum to 1. If `p_S1H` and `p_S1S2` were drawn from separate beta distributions, some samples would have `p_S1H + p_S1S2 > 1`, which gives a negative probability of staying in Sick and an invalid transition matrix. A Dirichlet distribution samples all three together, so they always sum to 1. With `parameterization_types = "value, alpha"`, the element of `dists_params` is a data.frame with the name of each outcome, which becomes a column of the PSA sample, and its alpha parameter. The alphas can be read as counts: here, as if 150 people in Sick had been followed for a cycle, 75 recovered, 16 progressed and 59 stayed, so the mean probabilities are 0.5, 0.107 and 0.393. Each probability then follows a beta distribution with parameters its count and the remaining count: `p_S1S2` follows a beta(16, 134) distribution, and `p_S1H` a beta(75, 75). Because the uncertainty of all three is set by a single total (150), a Dirichlet cannot give each transition an independent amount of uncertainty; choose the total to reflect the evidence on these transitions. The model calculates the probability of staying in Sick from the other two, so it does not use the `p_S1S1` column.
+
+The names of the parameters in the PSA must match the names in `params_basecase` and in the model: `run_psa()` replaces only the parameters whose names are in `params_basecase`, and a misnamed column would not be varied.
 
 ```{r}
 my_params <- c(#Transition probabilities
                "p_HS1",
-               "p_S1H",
-               "p_S1S2",
+               "p_S1_exits", # p_S1H, p_S1S2 and p_S1S1, sampled jointly
                #Hazard ratios
-               "hr_S1",
-               "hr_S2",
+               "hr_S1D",
+               "hr_S2D",
                "hr_S1S2_trtB",
                #Costs
                "c_H",
@@ -251,12 +254,11 @@ my_params <- c(#Transition probabilities
                "u_H",
                "u_S1",
                "u_S2",
-               "u_TrtA")
+               "u_trtA")
 
 my_dists <- c(#Transition probabilities
               "beta",
-              "beta",
-              "beta",
+              "dirichlet",
               #Hazard ratios
               "log-normal",
               "log-normal",
@@ -275,8 +277,7 @@ my_dists <- c(#Transition probabilities
 
 my_parameterization_types <- c(#Transition Probabilities
                                "a, b",
-                               "a, b",
-                               "a, b",
+                               "value, alpha",
                                #Hazard ratios
                                "mean, sd",
                                "mean, sd",
@@ -295,8 +296,8 @@ my_parameterization_types <- c(#Transition Probabilities
 
 my_dists_params <- list(#Transition Probabilities
                         c(7.5, 42.5),
-                        c(12, 12),
-                        c(15, 133),
+                        data.frame(value = c("p_S1H", "p_S1S2", "p_S1S1"),
+                                   alpha = c(75, 16, 59)),
                         #Hazard ratios
                         c(3, 0.5),
                         c(10, 0.5),
@@ -319,7 +320,7 @@ my_psa_params <- gen_psa_samp(params = my_params,
                               dists = my_dists,
                               parameterization_types = my_parameterization_types,
                               dists_params = my_dists_params,
-                              n = 100)
+                              nsamp = 100)
 ```
 
 ## Generating Outcomes for the PSA
@@ -359,14 +360,28 @@ psa_output <- run_psa(psa_samp = my_psa_params,
 
 ## Creating a Fully-functional PSA Object
 
-`run_psa` will return a named list containing a `psa` object for each outcome specified in the `outcomes` argument. Each `psa` object in the list is compatible with `owsa()`, `twsa()`, and their associated downstream functions described in the `psa_analysis` vignette. However, most PSA analysis functions in `dampack` rely on the clear designation of both a cost and effectiveness outcome. To create a PSA object that is compatible with these functions related to cost-effectiveness you must input the results of `run_psa` into the `make_psa_obj` function in the following manner. `make_psa_obj()` requires data.frames for `cost`, `effect`, and `parameters`, and a character vector for `strategies`. The `data.frame`s containing each outcome in the list returned by `run_psa` are stored within `other_outcome`. In this example, the outcome associated with `effect` is named `"Effect"`, and so `psa_output$Effect$other_outcome` is supplied to the corresponding argument of `make_psa_obj`.
+`run_psa` will return a named list containing a `psa` object for each outcome specified in the `outcomes` argument. Each `psa` object in the list is compatible with `owsa()`, `twsa()`, and their associated downstream functions described in the `psa_analysis` vignette. However, most PSA analysis functions in `dampack` rely on the clear designation of both a cost and effectiveness outcome. To create a PSA object that is compatible with these functions related to cost-effectiveness you must input the results of `run_psa` into the `make_psa_obj` function in the following manner. `make_psa_obj()` requires data.frames for `cost`, `effectiveness`, and `parameters`, and a character vector for `strategies`. The `data.frame`s containing each outcome in the list returned by `run_psa` are stored within `other_outcome`. In this example, the outcome used for `effectiveness` is named `"QALY"`, and so `psa_output$QALY$other_outcome` is supplied to the corresponding argument of `make_psa_obj`.
 
 ```{r}
 cea_psa <- make_psa_obj(cost = psa_output$Cost$other_outcome,
-                        effect = psa_output$QALY$other_outcome,
+                        effectiveness = psa_output$QALY$other_outcome,
                         parameters = psa_output$Cost$parameters,
                         strategies = psa_output$Cost$strategies,
                         currency = "$")
 ```
 
 
+
+## Analyzing the PSA
+
+`cea_psa` can now be used with every PSA function in `dampack`. For example, the mean cost and effectiveness of each strategy over the PSA samples give the incremental cost-effectiveness ratios, the cost-effectiveness plane shows the uncertainty of each strategy, and the cost-effectiveness acceptability curves show the probability that each strategy is cost-effective over a range of willingness-to-pay thresholds. These analyses, and others such as the expected loss curves and one-way sensitivity analyses on the PSA, are described in `vignette("psa_analysis", package = "dampack")`; the value of information analyses are in `vignette("voi", package = "dampack")`.
+
+```{r, fig.width = 7, fig.height = 5, fig.align = "center"}
+df_cea_psa_mean <- summary(cea_psa)
+calculate_icers(cost = df_cea_psa_mean$meanCost,
+                effect = df_cea_psa_mean$meanEffect,
+                strategies = df_cea_psa_mean$Strategy)
+plot(cea_psa)
+ceac_cea_psa <- ceac(wtp = seq(0, 200000, by = 10000), psa = cea_psa)
+plot(ceac_cea_psa)
+```

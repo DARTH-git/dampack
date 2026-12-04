@@ -42,7 +42,8 @@ margin of the interaction between parameters.}
 should be displayed in console.}
 }
 \value{
-A list containing 1) a data.frame with WTP thresholds and corresponding EVPPIs
+An object of class \code{dampack_evppi} (which also inherits from
+\code{evppi}): a list containing 1) a data.frame with WTP thresholds and corresponding EVPPIs
 for the selected parameters and 2) a list of metamodels used to estimate EVPPI for each
 strategy at each willingness to pay threshold.
 }

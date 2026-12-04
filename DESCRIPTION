@@ -95,6 +95,7 @@ Imports:
     viridis,
     RColorBrewer
 Suggests:
+    BCEA,
     testthat,
     knitr,
     rmarkdown,
@@ -103,7 +104,7 @@ Suggests:
 LazyData: true
 LazyDataCompression: xz
 BuildResaveData: no
-RoxygenNote: 7.3.2
+RoxygenNote: 7.3.3
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/Needs/website: pkgdown

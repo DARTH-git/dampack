@@ -58,6 +58,11 @@ remotes::install_github("DARTH-git/dampack")
 
 Installing from GitHub on macOS with a non-US locale may fail with `Error: (converted from warning) Setting LC_CTYPE failed, using "C"`. Running `defaults write org.R-project.R force.LANG en_US.UTF-8` in the terminal fixes it.
 
+## Package citation
+
+Run `citation("dampack")` for how to cite the package.
+
+
 ## Example
 
 `cancer_psa_data` holds the PSA output of an illustrative model that compares three cancer treatments over 10,000 samples.
@@ -110,6 +115,10 @@ stopifnot(isTRUE(all.equal(loss_optimal, evpi_50k)))
 
 At $50,000 per QALY, `r optimal` has the lowest expected loss, $`r format(round(loss_optimal), big.mark = ",")` per patient, which is also the EVPI at that threshold.
 
+Why expected loss curves complement CEACs and the CEAF, are described in:
+
+> Alarid-Escudero F, Enns EA, Kuntz KM, Michaud TL, Jalal H. "Time Traveling Is Just Too Dangerous" but Some Methods Are Worth Revisiting: The Advantages of Expected Loss Curves Over Cost-Effectiveness Acceptability Curves and Frontier. *Value in Health*. 2019;22(5):611-618. [doi:10.1016/j.jval.2019.02.008](https://doi.org/10.1016/j.jval.2019.02.008)
+
 ### Value of research: EVPPI and EVSI from one PSA
 
 The EVPI is the most a decision maker should pay to remove all uncertainty. To decide which research is worth doing, it helps to know how much of that value comes from a few parameters, the EVPPI, and how much a study of a given size would capture, the EVSI. Both usually need nested simulations: running the model again for every possible study result.
@@ -140,6 +149,43 @@ fmt <- function(x) format(round(x), big.mark = ",")
 
 At $100,000 per QALY, removing all uncertainty is worth $`r fmt(evpi)` per patient, and `r round(100 * evppi / evpi)`% of that comes from the two failure probabilities. A new study of 10 patients would capture $`r fmt(v_evsi[1])` per patient, and one of 1,000 patients would capture $`r fmt(max(v_evsi))`, close to the EVPPI. Scaled to the population affected by the decision and compared with the cost of each study design, these values show whether a study is worth running, and how large it should be.
 
+The Gaussian approximation approach that `calc_evsi()` uses to compute the EVSI from a single PSA sample is described in:
+
+> Jalal H, Alarid-Escudero F. A Gaussian Approximation Approach for Value of Information Analysis. *Medical Decision Making*. 2018;38(2):174-188. [doi:10.1177/0272989X17715627](https://doi.org/10.1177/0272989X17715627)
+
+
+## The DARTH team
+
+dampack is developed by members of the [DARTH workgroup](https://www.darthworkgroup.com/), a group of researchers developing open-source tools for decision analysis in health.
+
+
+**DARTH workgroup members:**
+
+- Alexandra Moskalewicz ([@amoskalewicz](https://github.com/amoskalewicz))
+- David U. Garibay-Treviño ([@du-gartre](https://github.com/du-gartre))
+- Eline Krijkamp ([@krijkamp](https://github.com/krijkamp))
+- Ervin Wu ([@ervinro](https://github.com/ervinro))
+- Eva Enns ([@evaenns](https://github.com/evaenns))
+- Fernando Alarid-Escudero ([@feralaes](https://github.com/feralaes))
+- Hawre Jalal ([@hjalal](https://github.com/hjalal))
+- Jorge Roa ([@jurjoroa](https://github.com/jurjoroa))
+- Matthew B. Kaufmann ([@mbkauf](https://github.com/mbkauf))
+- Petros Pechlivanoglou ([@ppehli](https://github.com/ppehli))
+
+
+**Others with a significant code contribution:** - Gregory Knowlton ([@gknowlt](https://github.com/gknowlt)), Caleb W. Easterly ([@caleb-easterly](https://github.com/caleb-easterly),  Szu-Yu Zoe Kao ([@syzoekao](https://github.com/syzoekao)),  Michael Fairley ([@mfairley](https://github.com/mfairley)).
+
+
+## Getting help and contributing
+
+Please report bugs and suggest features in the [issue tracker](https://github.com/DARTH-git/dampack/issues). To contribute code, see the [contributing guide](https://github.com/DARTH-git/dampack/blob/main/.github/CONTRIBUTING.md). Everyone taking part in the project agrees to follow its [code of conduct](https://github.com/DARTH-git/dampack/blob/main/CODE_OF_CONDUCT.md).
+
+
+
+## Funding
+
+Development of dampack was supported by the National Institutes of Health (NIH). The first version of the package was developed with funding from the National Institute of Allergy and Infectious Diseases (NIAID) under award R01AI138783. Its further development was supported by the National Institute on Drug Abuse (NIDA) through award K01DA048985, and by the National Cancer Institute (NCI) through grants U01CA319117 (SimCRC, colorectal cancer), U01CA319219 (DESCIPHR-GC, gastric cancer) and U01CA319218 (COBRAS, bladder cancer), all part of the Cancer Intervention and Surveillance Modeling Network (CISNET). The package will be used to analyze the cost-effectiveness and uncertainty of the models in several CISNET analyses. The content is solely the responsibility of the authors and does not necessarily represent the official views of the National Institutes of Health.
+
 ## Learn more
 
 The [package website](https://darth-git.github.io/dampack/) has the full [function reference](https://darth-git.github.io/dampack/reference/) and these articles, best read in this order:
@@ -152,46 +198,4 @@ The [package website](https://darth-git.github.io/dampack/) has the full [functi
 
 The same articles are installed with the package: see `vignette(package = "dampack")`. What changed in each release is in the [news](https://darth-git.github.io/dampack/news/).
 
-## Citation
 
-Run `citation("dampack")` for how to cite the package.
-
-The expected loss curves in dampack, and why they complement CEACs and the CEAF, are described in:
-
-> Alarid-Escudero F, Enns EA, Kuntz KM, Michaud TL, Jalal H. "Time Traveling Is Just Too Dangerous" but Some Methods Are Worth Revisiting: The Advantages of Expected Loss Curves Over Cost-Effectiveness Acceptability Curves and Frontier. *Value in Health*. 2019;22(5):611-618. [doi:10.1016/j.jval.2019.02.008](https://doi.org/10.1016/j.jval.2019.02.008)
-
-The Gaussian approximation approach that `calc_evsi()` uses to compute the EVSI from a single PSA sample is described in:
-
-> Jalal H, Alarid-Escudero F. A Gaussian Approximation Approach for Value of Information Analysis. *Medical Decision Making*. 2018;38(2):174-188. [doi:10.1177/0272989X17715627](https://doi.org/10.1177/0272989X17715627)
-
-## Getting help and contributing
-
-Please report bugs and suggest features in the [issue tracker](https://github.com/DARTH-git/dampack/issues). To contribute code, see the [contributing guide](https://github.com/DARTH-git/dampack/blob/main/.github/CONTRIBUTING.md). Everyone taking part in the project agrees to follow its [code of conduct](https://github.com/DARTH-git/dampack/blob/main/CODE_OF_CONDUCT.md).
-
-## Funding
-
-Development of dampack was supported by the National Institutes of Health (NIH). The first version of the package was developed with funding from the National Institute of Allergy and Infectious Diseases (NIAID) under award R01AI138783. Its further development was supported by the National Institute on Drug Abuse (NIDA) through award K01DA048985, and by the National Cancer Institute (NCI) through grants U01CA319117 (SimCRC, colorectal cancer), U01CA319219 (DESCIPHR-GC, gastric cancer) and U01CA319218 (COBRAS, bladder cancer), all part of the Cancer Intervention and Surveillance Modeling Network (CISNET). The package will be used to analyze the cost-effectiveness and uncertainty of the models in several CISNET analyses. The content is solely the responsibility of the authors and does not necessarily represent the official views of the National Institutes of Health.
-
-## The DARTH team
-
-dampack is developed by members of the [DARTH workgroup](https://www.darthworkgroup.com/), a group of researchers developing open-source tools for decision analysis in health.
-
-**Package authors:** Fernando Alarid-Escudero (maintainer), Greg Knowlton, Caleb W. Easterly, Matthew B. Kaufmann, and Eva Enns, with contributions from David Garibay and Mark Clements.
-
-**DARTH workgroup members:**
-
-- Fernando Alarid-Escudero ([@feralaes](https://github.com/feralaes))
-- Eva Enns ([@evaenns](https://github.com/evaenns))
-- David U. Garibay-Treviño ([@du-gartre](https://github.com/du-gartre))
-- Hawre Jalal ([@hjalal](https://github.com/hjalal))
-- Matthew B. Kaufmann ([@mbkauf](https://github.com/mbkauf))
-- Gregory Knowlton ([@gknowlt](https://github.com/gknowlt))
-- Eline Krijkamp ([@krijkamp](https://github.com/krijkamp))
-- Alexandra Moskalewicz ([@amoskalewicz](https://github.com/amoskalewicz))
-- Petros Pechlivanoglou ([@ppehli](https://github.com/ppehli))
-- Jorge Roa ([@jurjoroa](https://github.com/jurjoroa))
-- Mathyn Vervaart ([@matverv](https://github.com/matverv))
-- Ervin Wu ([@ervinro](https://github.com/ervinro))
-- Yansi Wu ([@yansi5](https://github.com/yansi5))
-
-**Other code contributors:** Szu-Yu Zoe Kao ([@syzoekao](https://github.com/syzoekao)) and Michael Fairley ([@mfairley](https://github.com/mfairley)).

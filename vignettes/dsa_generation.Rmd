@@ -316,6 +316,19 @@ plot(my_owsa_NMB,
 owsa_opt_strat(my_owsa_NMB)
 ```
 
+### Tornado diagram
+
+A tornado diagram, made with `owsa_tornado()`, ranks the parameters by how much the outcome changes as each one moves from the lower to the upper end of its range, with the most influential at the top. By default it shows the outcome of the first strategy in the `owsa` object, here `No_Treatment`, whose NMB depends only on `r_HD`. To see what drives the choice between two strategies, give both in `select_str`: the diagram then shows the difference in the outcome, the second strategy minus the first. Below, it shows the incremental NMB of `Treatment_A` compared with `No_Treatment`, which is close to zero in the base case, so either could be optimal.
+
+```{r, fig.width = 7, fig.height = 5, fig.align = "center"}
+owsa_tornado(my_owsa_NMB,
+             select_str = c("No_Treatment", "Treatment_A"),
+             outcome_name = "NMB",
+             ybreaks = seq(-120000, 40000, by = 40000))
+```
+
+Each bar runs from the dotted line, the median incremental NMB over all the one-way analyses (here the base-case value), to the incremental NMB at the lower (`Low`) or upper (`High`) end of the parameter's range. The cost of `Treatment_A` (`c_trtA`) has the most influence: at the upper end of its range, `Treatment_A` has a much lower NMB than `No_Treatment`. A bar that crosses zero marks a parameter whose range includes the threshold at which the preferred strategy changes, which `owsa_opt_strat()` shows directly. `hr_S1S2_trtB` has no bar because it only affects `Treatment_B`. With `return = "data"`, `owsa_tornado()` returns the values plotted, and `min_rel_diff` leaves out the parameters with little influence.
+
 ## Two-way DSA Generation
 
 A two-way DSA is used to assess how model outcomes vary over specified ranges of two model parameters jointly. Similar to a one-way DSA, we first create a data frame with the (two) parameters that we wish to vary and their individual ranges. This data frame must have exactly two rows since the two-way DSA requires exactly two parameters.
@@ -339,7 +352,7 @@ l_twsa_det <- run_twsa_det(params_range = my_twsa_params_range,
                            progress = FALSE)
 ```
 
-Like in the one-way DSA, if only one outcome is specified, then `run_twsa_det` will return a `twsa` data frame. If more than one outcome is specified, `run_twsa_det` returns a list containing one `twsa` object for each outcome. To access the `twsa` object corresponding to a given outcome, one can select the list item with the name "twsa_<outcome>". For example, the `twsa` object associated with the `NMB` outcome can be accessed as `l_twsa_det$owsa_NMB`. 
+Like in the one-way DSA, if only one outcome is specified, then `run_twsa_det` will return a `twsa` data frame. If more than one outcome is specified, `run_twsa_det` returns a list containing one `twsa` object for each outcome. To access the `twsa` object corresponding to a given outcome, one can select the list item with the name "twsa_<outcome>". For example, the `twsa` object associated with the `NMB` outcome can be accessed as `l_twsa_det$twsa_NMB`. 
 
 Each `twsa` object returned by `run_twsa_det` is a data frame with four columns. The first two columns are named according to the two parameters specified in `params_range`. Each row is the value of that parameter corresponding to the outcome value in the `outcome_val` (fourth) column  for the strategy listed in the  `strategy` (third) column. The `twsa` object can now be visualized using the functionality within `dampack`. The `twsa` plot method shows the optimal strategy as a function of the two parameters being varied in the two-way DSA, which is the primary way that two-way analyses are reported.
 

@@ -3,12 +3,13 @@
 ## New features
 
 - `plot.psa()` gains `xtrans` and `ytrans` to put the effectiveness and cost axes on, for example, a log scale. The ellipses are computed on the transformed scale, so they keep their shape instead of breaking where they cross zero; values a log axis cannot show give an informative error (#201).
-- Plot arguments are more consistent across methods (#214): `plot.owsa()` and `plot.exp_loss()` take `linewidth` (as in ggplot2); `plot.owsa()` and `plot.twsa()` gain `xlim` and `ylim`, and `owsa_opt_strat()` gains `xlim`; `effect_units` defaults to `"QALYs"` in every plot, and willingness-to-pay labels use its singular ("$/QALY"). The naming rules are recorded in an API style section of CONTRIBUTING.md.
+- Plot arguments are more consistent across methods (#214): `plot.owsa()` and `plot.exp_loss()` take `linewidth` (as in ggplot2); `plot.owsa()` and `plot.twsa()` gain `xlim` and `ylim`, and `owsa_opt_strat()` gains `xlim`; `effect_units` defaults to `"QALYs"` in every plot, and willingness-to-pay labels use its singular ("$/QALY"). The naming rules are recorded in an API style section of `CONTRIBUTING.md`.
 - The currency of a `psa` object now carries through to its analyses: `ceac()`, `calc_exp_loss()`, `calc_evpi()`, `calc_evppi()`, `calc_evsi()`, and `calculate_icers_psa()` keep it, and their `plot()` and `print()` methods use it unless `currency` is given. `plot.ceac()` gains `effect_units` (#203).
 - New `calculate_ce_ref()` and `calculate_ce_ref_psa()` compare every strategy with a reference strategy chosen by the user, such as the standard of care: the difference in cost and effect from the reference, the cost-effectiveness ratio (CER) of that difference, and the status relative to the reference ("Dominant", "Dominated", "More costly, more effective", "Less costly, less effective", or "Equivalent"). With `wtp`, they add the net monetary benefit and its difference from the reference. From a PSA, `uncertainty = TRUE` adds 95% intervals for the differences and the proportion of samples in each quadrant of the incremental cost-effectiveness plane and, with `wtp`, the proportion that is cost-effective compared with the reference. `plot()` draws the incremental plane centered at the reference, with a segment to each strategy and an optional willingness-to-pay line. These comparisons complement, and do not replace, the fully incremental analysis of `calculate_icers()`, which HTA guidelines require; the documentation cites the NICE, CDA-AMC, and Zorginstituut Nederland guidelines (#209).
 - `plot.icers()` gains `incremental = TRUE`, which plots the incremental cost-effectiveness plane with the first non-dominated strategy (the least costly strategy on the frontier) at the origin, and `wtp`, which draws a willingness-to-pay line through that strategy. `plot.psa()` gains `wtp` for the same line, drawn through the reference strategy or, without one, through the least costly strategy (#209, #202).
 - `calculate_icers()` and `calculate_icers_psa()` gain `wtp`, which adds the net monetary benefit (`NMB`) of each strategy, and `nhb = TRUE`, which also adds the net health benefit (`NHB`) (#200).
 - `calculate_icers()` gains `currency`, which `print.icers()` and `plot.icers()` use (#203).
+- New `bcea_to_psa()` and `psa_to_bcea()` convert between BCEA objects (`BCEA::bcea()`) and dampack `psa` objects, so an analysis can move between the two packages. BCEA is a suggested package, needed only for `psa_to_bcea()`. Thanks to Eline Krijkamp for the suggestion (#204).
 - `print.icers()` prints a formatted ICER table, with options for the currency symbol and the number of digits (#184, #171).
 - `plot.psa()` gains a `ref_str` argument that plots the PSA on the incremental cost-effectiveness plane relative to a chosen reference strategy (#188).
 - `summary.psa()` gains a `ref_str` argument, like `plot.psa()`. It adds the mean differences in cost and effect from the reference strategy (`meanIncCost`, `meanIncEffect`) and, with `calc_sds = TRUE`, their standard deviations across the PSA samples (`sdIncCost`, `sdIncEffect`), computed sample by sample (#209).
@@ -16,6 +17,8 @@
 - Added `cancer_psa_data`, PSA output from an illustrative model of three cancer treatments (chemotherapy, radiation, surgery). It is now the example dataset used throughout the examples, tests, and vignettes.
 - Added `df_example_psa_elc`, a de-identified six-strategy PSA sample whose cost-effectiveness frontier switches optimal strategy three times. It is useful for exercising CEAC and expected loss curve functions, which behave differently when the frontier switches more than once (#180).
 - Added a package overview help page, `?dampack` (#150).
+- New "Get started" vignette, `vignette("dampack")`: a five-minute tour from a PSA to ICERs, CEACs, expected loss curves, and the EVPI. The pkgdown site lists the other vignettes in reading order (#216).
+- The deterministic sensitivity analysis vignette (`vignette("dsa_generation")`) shows a tornado diagram of the one-way analysis with `owsa_tornado()`, comparing two strategies with `select_str`, and explains how to read it (#185).
 
 ## Superseded
 
@@ -33,6 +36,8 @@
 
 ## Bug fixes
 
+- `plot()` on the result of `calc_evppi()` no longer fails with "argument is of length zero" once the voi or BCEA package is loaded (BCEA loads voi, and `psa_to_bcea()` loads BCEA). Both packages register a `plot.evppi()` method that replaced dampack's. `calc_evppi()` now returns an object of class `"dampack_evppi"`, which still inherits from `"evppi"`, and its plot method is `plot.dampack_evppi()`; `?plot.evppi` still finds its help page. EVPPI objects saved with an earlier version of dampack keep only the class `"evppi"`; recompute them, or add the class with `class(x) <- c("dampack_evppi", "evppi")`, to plot them.
+- `owsa()` and `twsa()` now use `effectiveness` when a `psa` or DSA object also has an `other_outcome`. They used to replace `effectiveness` with `other_outcome` whenever it was present, so `outcome = "eff"` returned the other outcome, and `"nmb"`, `"nhb"` and the losses combined the costs with it. `other_outcome` is still used when there is no `effectiveness`, as in the objects returned by `run_psa()`, `run_owsa_det()` and `run_twsa_det()`. Thanks to Chen-Yang Su for reporting and fixing it (@chenyangsu, #273, #274).
 - The `calc_evsi()` help page now describes the Gaussian approximation method in a Details section, and calls `n0` the effective prior sample size (the number of observations that the current information about a parameter is worth) instead of the initial sample size, with how to obtain it from conjugate priors. The title of Jalal and Alarid-Escudero (2018) is corrected in the `calc_evppi()` help page and the value of information vignette (#270).
 - EVPPI and EVSI computed from net health benefit (`outcome = "nhb"`) are in health units, and their plots are now labeled with `effect_units` (e.g., "EVSI (QALY)") instead of a currency (#203).
 - `plot.psa(ref_str = )` now works when there are only two strategies; it used to fail with "'dims' cannot be of length 0" (#209).
@@ -65,6 +70,7 @@
 - `citation("dampack")` now returns a single, current entry built from the package's DESCRIPTION; it used to also return a stale entry for version 1.0.1 (#213).
 - Every exported function now has a runnable example, and several help pages have corrected titles, links, and keywords (#212).
 - The author list is updated for 1.1.0: David U. Garibay-Treviño becomes an author, Eline Krijkamp, Petros Pechlivanoglou and Hawre Jalal join as authors, Szu-Yu Zoe Kao and Michael Fairley are listed as contributors, and the three NIH institutes that funded dampack are listed as funders with their award numbers (#213).
+- The author list of darthgroup members was not correct and updated. In addition, we reorganized the readme and citation.(#283)
 
 # dampack 1.0.2.1000
 

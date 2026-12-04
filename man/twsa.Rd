@@ -2,7 +2,7 @@
 % Please edit documentation in R/twsa.R
 \name{twsa}
 \alias{twsa}
-\title{Two-way sensitivity analysis using linear regression metamodeling}
+\title{Two-way sensitivity analysis (deprecated)}
 \usage{
 twsa(
   sa_obj,
@@ -17,9 +17,7 @@ twsa(
 )
 }
 \arguments{
-\item{sa_obj}{sensitivity analysis object;
-either a probabilistic sensitivity analysis (\code{\link{make_psa_obj}}) or
-a deterministic sensitivity analysis object (\code{\link{run_owsa_det}})}
+\item{sa_obj}{a `psa` object, or a `dsa_twoway` object.}
 
 \item{param1}{String with the name of the first parameter of interest}
 
@@ -45,11 +43,12 @@ used in internal function calls of metamodel within other VOI functions.}
 Default: 2}
 }
 \value{
-twsa A \code{ggplot2} object with the TWSA graph of \code{param1} and
-\code{param2} on the outcome of interest.
+A `twsa` object, as returned by [twsa_from_psa()].
 }
 \description{
-This function displays a two-way sensitivity analysis (TWSA) graph
-by estimating a linear regression metamodel of a PSA for a given
-decision-analytic model
+`twsa()` is deprecated: use [twsa_from_psa()] for a PSA. A deterministic
+two-way analysis is run with [run_twsa_det()], which returns `twsa` objects
+directly. `twsa()` still works and passes its arguments on, with a
+deprecation warning.
 }
+\keyword{internal}

@@ -156,7 +156,7 @@ run_owsa_det <- function(params_range, params_basecase, nsamp = 100, FUN,
     l_dsa_oneway[[k]] <- create_dsa_oneway(parameters = param_table_all,
                                            other_outcome = l_outcomes_all[[k]],
                                            strategies = strategies)
-    owsa_out[[k]] <- owsa(l_dsa_oneway[[k]], outcome = "eff")
+    owsa_out[[k]] <- owsa_from_dsa(l_dsa_oneway[[k]], outcome = "eff")
   }
 
   names(owsa_out) <- paste0("owsa_", outcomes)
@@ -317,7 +317,7 @@ run_twsa_det <- function(params_range, params_basecase, nsamp = 40, FUN, outcome
     l_dsa_twoway[[k]] <- create_dsa_twoway(parameters = df_param_table,
                                            other_outcome = df_sim_out[[k]],
                                            strategies = strategies)
-    twsa_out[[k]] <- twsa(l_dsa_twoway[[k]], outcome = "eff")
+    twsa_out[[k]] <- twsa_from_dsa(l_dsa_twoway[[k]], outcome = "eff")
   }
 
   names(twsa_out) <- paste0("twsa_", outcomes)

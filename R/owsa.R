@@ -1,15 +1,13 @@
-#' One-way sensitivity analysis
+#' One-way sensitivity analysis from PSA object
 #'
-#' When used on a PSA object, this function uses a polynomial regression metamodel to predict the
-#' average outcome of a decision-analytic model as a function of a single input parameter.
-#' When used on a DSA object, this function uses the DSA results directly to show how the selected outcome varies
-#' as a function of the input parameter of interest. In the DSA context, this function is called
-#' internally by \code{\link{run_owsa_det}} and should not be called by the user. In the PSA context,
-#' the user must use this function to produce an \code{owsa} object.
+#' This function uses a polynomial regression metamodel to predict the average
+#' outcome of a decision-analytic model as a function of a single input parameter.
 #'
-#' @param sa_obj sensitivity analysis object;
-#' either a probabilistic sensitivity analysis (\code{\link{make_psa_obj}}) or
-#' a deterministic sensitivity analysis object (\code{\link{run_owsa_det}})
+#' The user must use this function to produce an \code{owsa} object.
+#'
+#' @param psa_obj probabilistic sensitivity analysis object, from
+#' \code{\link{make_psa_obj}}. For a deterministic analysis, use
+#' \code{\link{run_owsa_det}}, which returns \code{owsa} objects directly.
 #' @param nsamp number of samples to take from the ranges
 #' @inheritParams metamodel
 #' @inheritParams predict.metamodel
@@ -17,65 +15,128 @@
 #' Can be visualized with \code{\link{plot.owsa}, \link{owsa_tornado}, and \link{owsa_opt_strat}}
 #'
 #' @export
+owsa_from_psa <- function(psa_obj, params = NULL, ranges = NULL, nsamp = 100,
+                          outcome = c("eff", "cost", "nhb", "nmb", "nhb_loss",
+                                      "nmb_loss"),
+                          wtp = NULL,
+                          strategies = NULL,
+                          poly.order = 2) {
+  outcome <- match.arg(outcome)
+
+  if (inherits(psa_obj, "psa")) {
+    # Use other_outcome if available
+    if (is.null(psa_obj$effectiveness) && !is.null(psa_obj$other_outcome)) {
+      psa_obj$effectiveness <- psa_obj$other_outcome
+    }
+    # create metamodel
+    mm <- metamodel("oneway", psa_obj, params,
+                    strategies, outcome, wtp, "poly", poly.order)
+
+    # predict outcomes using predict.metamodel
+    df_owsa <- predict(mm, ranges, nsamp)
+
+  } else {
+    stop("psa_obj must have class 'psa'")
+  }
+
+  # define classes
+  class(df_owsa) <- c("owsa", "data.frame")
+  df_owsa
+}
+
+#' One-way sensitivity analysis (deprecated)
+#'
+#' @description
+#' `owsa()` is deprecated: use [owsa_from_psa()] for a PSA. A deterministic
+#' one-way analysis is run with [run_owsa_det()], which returns `owsa` objects
+#' directly. `owsa()` still works and passes its arguments on, with a
+#' deprecation warning.
+#'
+#' @param sa_obj a `psa` object, or a `dsa_oneway` object.
+#' @inheritParams owsa_from_psa
+#' @return An `owsa` object, as returned by [owsa_from_psa()].
+#' @keywords internal
+#' @export
 owsa <- function(sa_obj, params = NULL, ranges = NULL, nsamp = 100,
                  outcome = c("eff", "cost", "nhb", "nmb", "nhb_loss", "nmb_loss"),
                  wtp = NULL,
                  strategies = NULL,
                  poly.order = 2) {
+  deprecate_soft("1.1.0", "owsa()", "owsa_from_psa()")
   outcome <- match.arg(outcome)
-  if (inherits(sa_obj, "psa")) {
-    # Use other_outcome when there is no effectiveness, as in the psa objects from run_psa()
-    if (is.null(sa_obj$effectiveness) && !is.null(sa_obj$other_outcome)) {
-      sa_obj$effectiveness <- sa_obj$other_outcome
-    }
-    # create metamodel
-    mm <- metamodel("oneway", sa_obj, params,
-                    strategies, outcome, wtp, "poly", poly.order)
+  if (inherits(sa_obj, "dsa_oneway")) {
+    owsa_from_dsa(sa_obj, outcome = outcome, wtp = wtp)
+  } else {
+    owsa_from_psa(sa_obj, params = params, ranges = ranges, nsamp = nsamp,
+                  outcome = outcome, wtp = wtp, strategies = strategies,
+                  poly.order = poly.order)
+  }
+}
 
-    # predict outcomes using predict.metamodel
-    ow <- predict(mm, ranges, nsamp)
-  } else if (inherits(sa_obj, "dsa_oneway")) {
-    params <- sa_obj$parameters
-    if (is.null(sa_obj$effectiveness) && !is.null(sa_obj$other_outcome)) {
-      df_eff <- sa_obj$other_outcome
+
+#' Convert the results of a oneway DSA into an owsa object
+#'
+#' This function uses the DSA results directly to show how the selected outcome
+#' varies as a function of the input parameter of interest. It is called
+#' internally by \code{\link{run_owsa_det}} and should not be called by the user.
+#'
+#' @param dsa_oneway_obj a dsa_oneway object
+#' @param outcome called internally, usually "eff"
+#' @param wtp default NULL, but needed to be supplied to calculate_outcome
+#' function
+#'
+#' @returns An object of class \code{data.frame} and \code{owsa} with the results
+#' of the sensitivity analysis. Can be visualized with \code{\link{plot.owsa},
+#' \link{owsa_tornado}, and \link{owsa_opt_strat}}
+#' @keywords internal
+owsa_from_dsa <- function(dsa_oneway_obj,
+                          outcome = c("eff", "cost", "nhb", "nmb",
+                                      "nhb_loss", "nmb_loss"),
+                          wtp = NULL) {
+  outcome <- match.arg(outcome)
+  if (inherits(dsa_oneway_obj, "dsa_oneway")) {
+    df_params <- dsa_oneway_obj$parameters
+    if (is.null(dsa_oneway_obj$effectiveness) && !is.null(dsa_oneway_obj$other_outcome)) {
+      df_eff <- dsa_oneway_obj$other_outcome
     } else {
-      df_eff <- sa_obj$effectiveness
+      df_eff <- dsa_oneway_obj$effectiveness
     }
-    df_cost <- sa_obj$cost
-    strategies <- sa_obj$strategies
-    v_param_names <- sa_obj$parnames
+    df_cost       <- dsa_oneway_obj$cost
+    v_strategies  <- dsa_oneway_obj$strategies
+    v_param_names <- dsa_oneway_obj$parnames
 
     # calculate outcome of interest
-    df_y <- calculate_outcome(outcome, df_cost, df_eff, wtp)
-    names(df_y) <- strategies
+    df_y        <- calculate_outcome(outcome, df_cost, df_eff, wtp)
+    names(df_y) <- v_strategies
 
-    # loop over dsa's and create ow
-    ow <- NULL
+    # loop over dsa's and create df_ow
+    df_ow <- NULL
     for (p in v_param_names) {
-      for (s in strategies) {
+      for (s in v_strategies) {
         # maybe extract this out later - shared with predict.metamodel
-        v_param_rows <- params$parameter == p
-        v_param_val <- params[v_param_rows, "paramval"]
+        v_param_rows  <- df_params$parameter == p
+        v_param_val   <- df_params[v_param_rows, "paramval"]
         v_outcome_val <- df_y[v_param_rows, s]
 
         df_new <- data.frame("parameter" = p,
                              "strategy" = s,
                              "param_val" = v_param_val,
                              "outcome_val" = v_outcome_val)
-        ow <- rbind(ow, df_new, stringsAsFactors = FALSE)
+        df_ow <- rbind(df_ow, df_new, stringsAsFactors = FALSE)
         # make strategies in owsa object into ordered factors
-        ow$strategy <- factor(ow$strategy, levels = strategies, ordered = TRUE)
+        df_ow$strategy <- factor(df_ow$strategy, levels = v_strategies, ordered = TRUE)
       }
     }
 
   } else {
-    stop("sa_obj must have class 'psa' or 'dsa_oneway'")
+    stop("dsa_oneway_obj must have class 'dsa_oneway'")
   }
 
   # define classes
-  class(ow) <- c("owsa", "data.frame")
-  ow
+  class(df_ow) <- c("owsa", "data.frame")
+  df_ow
 }
+
 
 #' Plot a sensitivity analysis
 #'
@@ -246,7 +307,7 @@ owsa_tornado <- function(owsa, return = c("plot", "data"),
 
   # check that is owsa object
   if (!is_owsa(owsa)) {
-    stop("must provide an owsa object created with owsa()")
+    stop("must provide an owsa object")
   }
 
   # range of min_rel_diff
@@ -348,7 +409,7 @@ owsa_opt_strat <- function(owsa, params = NULL, maximize = TRUE,
                            xlim = NULL) {
   # check that is owsa object
   if (!is_owsa(owsa)) {
-    stop("must provide an owsa object created with owsa()")
+    stop("must provide an owsa object")
   }
 
   parameter <- param_val <- outcome_val <- strategy <- xmin <- xmax <- NULL

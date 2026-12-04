@@ -16,7 +16,7 @@ psa_to_bcea(psa, ref_str = NULL, ...)
 
 \item{parameters}{optional data frame with the parameter values of each PSA sample (one row per
 sample, in the same order as in \code{bcea}). BCEA objects do not store parameter values; supply them
-to use parameter-based analyses such as \code{\link[=calc_evppi]{calc_evppi()}} or \code{\link[=owsa]{owsa()}}.}
+to use parameter-based analyses such as \code{\link[=calc_evppi]{calc_evppi()}} or \code{\link[=owsa_from_psa]{owsa_from_psa()}}.}
 
 \item{psa}{a `psa` object, created with [make_psa_obj()].}
 

@@ -2,7 +2,7 @@
 % Please edit documentation in R/owsa.R
 \name{owsa}
 \alias{owsa}
-\title{One-way sensitivity analysis}
+\title{One-way sensitivity analysis (deprecated)}
 \usage{
 owsa(
   sa_obj,
@@ -16,9 +16,7 @@ owsa(
 )
 }
 \arguments{
-\item{sa_obj}{sensitivity analysis object;
-either a probabilistic sensitivity analysis (\code{\link{make_psa_obj}}) or
-a deterministic sensitivity analysis object (\code{\link{run_owsa_det}})}
+\item{sa_obj}{a `psa` object, or a `dsa_oneway` object.}
 
 \item{params}{string vector with the name(s) of the parameter of interest. Defaults to all.}
 
@@ -42,14 +40,12 @@ used in internal function calls of metamodel within other VOI functions.}
 Default: 2}
 }
 \value{
-An object of class \code{data.frame} and \code{owsa} with the results of the sensitivity analysis.
-Can be visualized with \code{\link{plot.owsa}, \link{owsa_tornado}, and \link{owsa_opt_strat}}
+An `owsa` object, as returned by [owsa_from_psa()].
 }
 \description{
-When used on a PSA object, this function uses a polynomial regression metamodel to predict the
-average outcome of a decision-analytic model as a function of a single input parameter.
-When used on a DSA object, this function uses the DSA results directly to show how the selected outcome varies
-as a function of the input parameter of interest. In the DSA context, this function is called
-internally by \code{\link{run_owsa_det}} and should not be called by the user. In the PSA context,
-the user must use this function to produce an \code{owsa} object.
+`owsa()` is deprecated: use [owsa_from_psa()] for a PSA. A deterministic
+one-way analysis is run with [run_owsa_det()], which returns `owsa` objects
+directly. `owsa()` still works and passes its arguments on, with a
+deprecation warning.
 }
+\keyword{internal}

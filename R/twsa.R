@@ -73,7 +73,7 @@ twsa <- function(sa_obj, param1 = NULL, param2 = NULL, ranges = NULL,
   deprecate_soft("1.1.0", "twsa()", "twsa_from_psa()")
   outcome <- match.arg(outcome)
   if (inherits(sa_obj, "dsa_twoway")) {
-    create_dsa_twoway_obj(sa_obj, outcome = outcome, wtp = wtp)
+    twsa_from_dsa(sa_obj, outcome = outcome, wtp = wtp)
   } else {
     twsa_from_psa(sa_obj, param1 = param1, param2 = param2, ranges = ranges,
                   nsamp = nsamp, outcome = outcome, wtp = wtp,

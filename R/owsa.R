@@ -65,7 +65,7 @@ owsa <- function(sa_obj, params = NULL, ranges = NULL, nsamp = 100,
   deprecate_soft("1.1.0", "owsa()", "owsa_from_psa()")
   outcome <- match.arg(outcome)
   if (inherits(sa_obj, "dsa_oneway")) {
-    create_dsa_oneway_obj(sa_obj, outcome = outcome, wtp = wtp)
+    owsa_from_dsa(sa_obj, outcome = outcome, wtp = wtp)
   } else {
     owsa_from_psa(sa_obj, params = params, ranges = ranges, nsamp = nsamp,
                   outcome = outcome, wtp = wtp, strategies = strategies,

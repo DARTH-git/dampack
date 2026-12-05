@@ -1,9 +1,8 @@
 ---
 title: "Basic Cost Effectiveness Analysis"
-author: "Eva Enns, Fernando Alarid-Escudero, and the DARTH Team"
+author: "Fernando Alarid-Escudero, Eva Enns, Gregory Knowlton, and the DARTH Team"
 date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
-bibliography: references.bib
 vignette: >
   %\VignetteIndexEntry{Basic Cost Effectiveness Analysis}
   %\VignetteEngine{knitr::rmarkdown}
@@ -24,7 +23,7 @@ knitr::opts_chunk$set(
 
 # Background
 
-Cost-effectiveness analysis (CEA) is one form of economic evaluation that compares the cost, effectiveness, and efficiency of a set of mutually exclusive strategies in generating desired benefits. The goal of cost-effectiveness analysis is to identify the strategy that yields that greatest benefit at an acceptable level of efficiency. Benefit is often measured in terms of quality-adjusted life-years (QALYs); however, life-years, infections or cases averted, or other positive health outcome measures could be used, depending on the goals of the decision maker. Costs reflect the cost of implementing the strategy, as well as any relevant downstream costs. The determination of which costs to include depends on the perspective of the analysis. For a more in-depth explanation of cost-effectiveness analysis, see:
+Cost-effectiveness analysis (CEA) is one form of economic evaluation that compares the cost, effectiveness, and efficiency of a set of mutually exclusive strategies in generating desired benefits. The goal of cost-effectiveness is to identify the strategy that yields that greatest benefit at an acceptable level of efficiency. Effectiveness is often measured in terms of quality-adjusted life-years (QALYs); however, life-years, infections/cases averted, or other measures of benefit could be used, depending on the goals of the decision maker. Costs reflect the cost of implementing the strategy, as well as any relevant downstream costs. The determination of which costs to include depends on the perspective of the analysis. For a more in-depth explanation of cost-effectiveness analysis, see:
 
 * Drummond et al., Methods for the Economic Evaluation of Health Care Programmes, 4th ed., 2015, Oxford University Press
 * Neumann et al., Cost-Effectiveness in Health and Medicine, 2nd ed., 2016, Oxford University Press
@@ -36,7 +35,9 @@ Next, the incremental cost and incremental effectiveness of moving from one stra
 $$\text{ICER}_{j} = \frac{C_j - C_i}{E_j - E_i},$$
 and represents the cost per unit benefit of "upgrading" to that strategy from the next least costly (and next least effective) strategy. At this point, "weakly dominated" strategies are identified. These are strategies for which there is a linear combination of two different strategies that dominates the strategy (lower costs and/or higher effectiveness). Weak dominance is also called "extended dominance". Operationally, weakly dominated strategies can be identified by checking that ICERs increase with increasingly costly (and effective) strategies. If there is a "kink" in the trend, then weak/extended dominance exists. Once weakly dominated strategies are removed (and incremental quantities recalculated), the set of remaining strategies form the efficient frontier and associated ICERs can be interpreted for decision-making.
 
-The `dampack` function `calculate_icers()` completes all of the calculations and checks described above. It takes as inputs the cost, effectiveness outcome (usually QALYs), and strategy name for each strategy, passed as separate vectors. It outputs a specialized data frame (an `icers` object) that presents the costs and effectiveness of each strategy and, for non-dominated strategies, the incremental costs, effectiveness, and ICER. Dominated strategies are included at the end of the table with the type of dominance indicated as either strong dominance (D) or extended/weak dominance (ED) in the `Status` column. A related function, `calculate_icers_psa()`, completes these steps from a probabilistic sentivitiy analysis (PSA) dataset. Both analysis pathways are illustrated in the two examples below.
+The `dampack` function `calculate_icers()` completes all of the calculations and checks described above. It takes as inputs the cost, effectiveness outcome (usually QALYs), and strategy name for each strategy, passed as separate vectors. It outputs a specialized data frame that presents the costs and effectiveness of each strategy and, for non-dominated strategies, the incremental costs, effectiveness, and ICER. Dominated strategies are included at the end of the table with the type of dominance indicated as either strong dominance (D) or extended/weak dominance (ED) in the `Status` column.
+
+We present the application of `calculate_icers()` in the two examples below.
 
 ***
 
@@ -55,16 +56,15 @@ Five strategies are considered: No specific screening recommendation (status quo
 We define a vector of short strategy names, which will be used in labeling our results in the tables and  plots.
 ```{r}
 library(dampack)
-library(dplyr)
 v_hiv_strat_names <- c("status quo", "one time", "5yr", "3yr", "annual")
 ```
 
-Costs for each strategy included the cost of the screening strategy and lifetime downstream medical costs for the population. These are presented as the average cost per person in Table 4 of @paltiel2006. We store the cost of each strategy in a vector (in the same order as in `v_strat_names`).
+Costs for each strategy included the cost of the screening strategy and lifetime downstream medical costs for the population. These are presented as the average cost per person in Table 4 of Paltiel et al. 2006. We store the cost of each strategy in a vector (in the same order as in `v_strat_names`).
 ```{r}
 v_hiv_costs <- c(26000, 27000, 28020, 28440, 29440)
 ```
 
-The effectiveness of each strategy was measured in terms of quality-adjusted life-expectancy of the population, which captures both length of life and quality of life. This was reported in terms of quality-adjusted life-months in Table 4 in @paltiel2006, which we convert to quality-adjusted life-years (QALYs) by dividing by 12.
+The effectiveness of each strategy was measured in terms of quality-adjusted life-expectancy of the population, which captures both length of life and quality of life. This was reported in terms of quality-adjusted life-months in Table 4 in Paltiel et al. 2006, which we convert to quality-adjusted life-years (QALYs) by dividing by 12.
 ```{r}
 v_hiv_qalys <- c(277.25, 277.57, 277.78, 277.83, 277.76) / 12
 ```
@@ -73,67 +73,53 @@ v_hiv_qalys <- c(277.25, 277.57, 277.78, 277.83, 277.76) / 12
 
 Using these elements, we then use the `calculate_icers()` function in `dampack` to conduct the cost-effectiveness comparison of the five HIV testing strategies.
 ```{r}
-icers_hiv <- calculate_icers(cost = v_hiv_costs,
+icer_hiv <- calculate_icers(cost = v_hiv_costs,
                             effect = v_hiv_qalys,
                             strategies = v_hiv_strat_names)
-icers_hiv
+icer_hiv
 ```
 
-The resulting output `icers_hiv` is an `icers` object (unique to `dampack`) to facilitate visualization, but it can also be manipulated like a data frame. The default view is ordered by dominance status (ND = non-dominated, ED = extended/weak dominance, or D= strong dominance), and then ascending by cost. In our example, like in @paltiel2006, we see that the annual screening strategy is strongly dominated, though the ICERs calculated here are slightly different from those in the published article due to rounding in the reporting of costs and effectiveness. 
+The resulting output `icer_hiv` is an `icers` object (unique to `dampack`) to facilitate visualization, but it can also be manipulated like a data frame. The default view is ordered by dominance status (ND = non-dominated, ED = extended/weak dominance, or D= strong dominance), and then ascending by cost. In our example, like in Paltiel et al. 2006, we see that the annual screening strategy is strongly dominated, though the ICERs calculated here are slightly different from those in the published article due to rounding in the reporting of costs and effectiveness. 
+
+The `icers` object can be easily formatted into a publication quality table using the `kableExtra` package.
+```{r,message=FALSE,warning=FALSE}
+library(kableExtra)
+library(dplyr)
+icer_hiv %>%
+  kable() %>%
+  kable_styling()
+```
 
 
 ## Plot CEA results
 
-The results contained in `icers_hiv` can be visualized in the cost-effectiveness plane using the `plot()` function, which has its own method for the `icers` object class.
+The results contained in `icer_hiv` can be visualized in the cost-effectiveness plane using the `plot()` function, which has its own method for the `icer` object class.
 ```{r}
-plot(icers_hiv)
+plot(icer_hiv)
 ```
 
-In the plot, the points on the efficient frontier (consisting of all non-dominated strategies) are connected with a solid line. By default, only strategies on the efficient frontier are labeled. However, this can be changed by setting `label="all"`. There are a number of built-in options for customizing the cost-effectiveness plot. To see a full listing, type `?plot.icers` in the console. Furthermore, the plot of an `icers` object is a `ggplot` object, so we can add (`+`) any of the normal ggplot adjustments to the plot. To do this, `ggplot2` needs to be loaded with `library()`. A introduction to ggplot2 is available at https://ggplot2.tidyverse.org/ .
+In the plot, the points on the efficient frontier (consisting of all non-dominated strategies) are connected with a solid line. By default, only strategies on the efficient frontier are labeled. However, this can be changed by setting `label="all"`. There are a number of built-in options for customizing the cost-effectiveness plot. To see a full listing, type `?plot.icers` in the console. Furthermore, the plot of an `icer` object is a `ggplot` object, so we can add (`+`) any of the normal ggplot adjustments to the plot. To do this, `ggplot2` needs to be loaded with `library()`. A introduction to ggplot2 is available at https://ggplot2.tidyverse.org/ .
+
 
 Plot with all strategies labeled:
 ```{r}
-plot(icers_hiv,
+plot(icer_hiv,
      label = "all")
 ```
 
 Plot with a different `ggplot` theme:
 ```{r}
-plot(icers_hiv,
+plot(icer_hiv,
      label = "all") +
   theme_classic() +
   ggtitle("Cost-effectiveness of HIV screening strategies")
 ```
 
-Decisions are based on incremental costs and benefits from a baseline strategy, so it can  to plot them directly. With `incremental = TRUE`, the costs and effectiveness of every strategy are shown incremental to the first non-dominated strategy, the least costly strategy on the frontier (here, the status quo), which is placed at the origin. A willingness-to-pay line (`wtp`) through the origin shows which strategies are cost-effective compared with it at that threshold.
-
-Decisions are based on incremental costs and benefits from a baseline strategy, so it can  to plot them directly. With `incremental = TRUE`, the outcomes of the first strategy on the efficient frontier are subtracted from every other strategy. On the cost-effectiveness plot, the first strategy on the efficient frontier (here, the status quo) appears at the origin, with all other strategies plotted at their cost and effectiveness values incremental to that strategy.
+Decisions are based on incremental costs and effects, so it can help to plot them directly. With `incremental = TRUE`, the costs and effects of every strategy are shown relative to the first non-dominated strategy, the least costly strategy on the frontier (here, the status quo), which is placed at the origin. A willingness-to-pay line (`wtp`) through the origin shows which strategies are cost-effective compared with it at that threshold.
 ```{r}
-plot(icers_hiv,
-     incremental = TRUE)
-```
-
-# Comparing every strategy with a reference strategy
-
-When more than two strategies are compared, health technology assessment guidelines require the fully incremental (sequential) analysis that `calculate_icers()` performs: dominated and extendedly dominated strategies are removed, and each remaining strategy is compared with the next less costly one on the frontier. This is the case in the economic evaluation and technology assessment guidelines from Canada (@cadth2017), the United Kingdom (@nice2022), and the Netherlands (@zin2024).
-
-However, some settings also call for comparing each strategy with a single reference strategy, such as the current standard of care. The National Institute for Health and Care Excellence (NICE) in the United Kingdom, for example, states that "pairwise comparisons may be presented when relevant and justified (for example, when the technology is expected to specifically displace individual comparators)". These comparisons complement the fully incremental analysis; they do not replace it.
-
-The function `calculate_ce_ref()` compares every strategy with the reference strategy specified in `ref_str`. For each strategy, it gives the difference in cost and effect from the reference, the cost-effectiveness ratio of that difference, and its status relative to the reference: dominant (less costly, more effective), dominated (more costly, less effective), or situation with the cost-effectiveness ratio is meaningful ("More costly, more effective" or "Less costly, less effective"). The output is returned as a `ce_ref` object, which presents as a table with the reference strategy listed first, followed by the other strategies in order of increasing cost. When a willingess-to-pay `wtp` value is specified, the net monetary benefit and its difference from the reference are also included in the output. 
-
-Using the HIV screening example, with the status quo as the reference:
-```{r}
-ce_ref_hiv <- calculate_ce_ref(cost = v_hiv_costs,
-                               effect = v_hiv_qalys,
-                               strategies = v_hiv_strat_names,
-                               ref_str = "status quo",
-                               wtp = 100000)
-ce_ref_hiv
-```
-
-Applying `plot()` to a `ce_ref` object plots strategies according to their costs and effectiveness, incremental to the reference strategy, on the cost-effectiveness plane. The reference strategy appears at the origin with a line segment connecting it to each strategy (the slope of which is that strategy's cost-effectiveness ratio within respect to the reference strategy). If specified, a dashed line with the slope of the provided `wtp` value allows for quick visual comparison of cost-effectiveness ratios: strategies below the dashed line are cost-effective compared with the reference at that willingness-to-pay threshold, while strategies above it are not.
-```{r}
-plot(ce_ref_hiv)
+plot(icer_hiv,
+     incremental = TRUE,
+     wtp = 100000)
 ```
 
 ***
@@ -145,7 +131,7 @@ From: Rajasingham R, Enns EA, Khoruts A, Vaughn BP. Cost-effectiveness of Treatm
 
 ***
 
-In this example, we use a probabilistic sensitivity analysis (PSA) as the basis of our cost-effectiveness calculations, as is now recommended by the Second Panel on Cost-Effectiveness in Health and Medicine by @neumann2016. For more explanation about PSA and its generation process, please see our PSA vignette by typing `vignette("psa_generation", package = "dampack")` in the console after installing the `dampack` package. The PSA dataset in this example was generated from a model of *Clostridioides difficile* (*C. diff*) infection that compared 48 possible treatment strategies, which varied in the treatment regimen used for initial versus recurrent CDI and for different infection severities. For didactic purposes, we have reduced the set of strategies down to the 11 most-relevant strategies, which reduces the size of the dataset but still allows illustration of how analysis and visualizations perform with a relatively large number of strategies. However, in a full CEA, all feasible strategies should be considered, as they are in @rajasingham2020.
+In this example, we use a probabilistic sensitivity analysis (PSA) as the basis of our cost-effectiveness calculations, as is now recommended by the Second Panel on Cost-Effectiveness in Health and Medicine (Neumann et al. 2016). For more explanation about PSA and its generation process, please see our PSA vignette by typing `vignette("psa_generation", package = "dampack")` in the console after installing the `dampack` package. The PSA dataset in this example was conducted for a model of *Clostridioides difficile* (*C. diff*) infection that compared 48 possible treatment strategies, which varied in the treatment regimen used for initial versus recurrent CDI and for different infection severities. For didactic purposes, we have reduced the set of strategies down to the 11 most-relevant strategies; however, in a full CEA, all feasible strategies should be considered (as they are in Rajasingham et al. 2020).
 
 Costs in this example include all treatment costs and lifetime downstream medical costs. Strategy effectiveness was measured in terms of quality-adjusted life-expectancy. Outcomes were evaluated for a 67-year-old patient, which is the median age of *C. diff* infection patients. 
 
@@ -153,41 +139,79 @@ Costs in this example include all treatment costs and lifetime downstream medica
 
 The *C. diff* PSA dataset is provided within `dampack` and can be accessed using the `data()` function.
 ```{r}
+library(dampack)
 data("psa_cdiff")
 ```
 
-This creates the object `psa_cdiff`, which is a `psa` object class (specific to `dampack`). For more information on the properties of `psa` objects, please see `vignette("psa_analysis", package = "dampack")`. 
+This creates the object `psa_cdiff`, which is a `psa` object class (specific to `dampack`), sharing some properties with data frames. For more information on the properties of `psa` objects, please see `vignette("psa_analysis", package = "dampack")`. To use `calculate_icers()`, we first need to calculate the average cost and average effectiveness for each strategy across the PSA samples. To do this, we use `summary()`, which has its own specific method for `psa` objects that calculates the mean of each outcome over the PSA samples. For more information, type `?summary.psa` in the console.
+```{r}
+df_cdiff_ce <- summary(psa_cdiff)
+head(df_cdiff_ce)
+```
+
+Here, strategies are just named with a number (e.g., "s3" or "s39"). The specifications of each strategy can be found in Rajasingham et al. 2020.
 
 ## Calculate ICERs
 
-To run the incremental cost-effectiveness analysis on the PSA results, we use the function `calculate_icers_psa()` function, which first calculates the mean outcome for each strategy across PSA samples and then conducts the incremental analysis. The output is an `icers` object. In this example, strategies are just named with a number (e.g., "s3" or "s39"). The specifications of each strategy can be found in @rajasingham2020.
-
+The `df_cdiff_ce` object is a data frame containing the mean cost and mean effectiveness for each of our 11 strategies. We pass the columns of `df_cdiff_ce` to the `calculate_icers()` function to conduct our CEA comparisons.
 ```{r}
-icers_cdiff <- calculate_icers_psa(psa_cdiff)
-
-icers_cdiff
+icer_cdiff <- calculate_icers(cost = df_cdiff_ce$meanCost,
+                              effect = df_cdiff_ce$meanEffect,
+                              strategies = df_cdiff_ce$Strategy)
+icer_cdiff %>%
+  kable() %>%
+  kable_styling()
 ```
 
 In this example, 5 of the 11 strategies are dominated. Most are strongly dominated (denoted by "D"), while one is dominated through extended/weak dominance (denoted "ED"). When many dominated strategies are present in an analysis, it may be desirable to completely remove them from the CEA results table. This can be done by filtering by the `Status` column to include only non-dominated strategies.
 ```{r}
-icers_cdiff %>%
-  filter(Status == "ND") 
+icer_cdiff %>%
+  filter(Status == "ND") %>%
+  kable() %>%
+  kable_styling()
 ```
 
 ## Plot CEA results
 
-To visualize our results on the cost-effectiveness plane, we can use the `plot()` function on `icers_cdiff` (an `icers` object), as in the first example.
+To visualize our results on the cost-effectiveness plane, we can use the `plot()` function on `icer_cdiff` (an `icers` object).
 ```{r}
-plot(icers_cdiff)
+plot(icer_cdiff)
 ```
+
+In the plot, we can clearly see the one weakly dominated strategy that is more expensive and less beneficial than a linear combination of strategies "s3" and "s31" (a point on the line connecting these two strategies).
 
 Here are some additional plotting options:
 ```{r}
-# label all strategies, but can lead to a 'busy' plot
-plot(icers_cdiff, label = "all") 
-# completely removes dominated strategies from plot
-plot(icers_cdiff, plot_frontier_only = TRUE) 
-# customize axis labels
-plot(icers_cdiff, currency = "USD", effect_units = "quality-adjusted life-years") 
+plot(icer_cdiff, label = "all") # can lead to a 'busy' plot
+plot(icer_cdiff, plot_frontier_only = TRUE) # completely removes dominated strategies from plot
+plot(icer_cdiff, currency = "USD", effect_units = "quality-adjusted life-years") # customize axis labels
 ```
+
+***
+***
+
+# Comparing every strategy with a reference strategy
+
+When more than two strategies are compared, health technology assessment guidelines require the fully incremental (sequential) analysis that `calculate_icers()` performs: dominated and extendedly dominated strategies are removed, and each remaining strategy is compared with the next less costly one on the frontier. This is the case in the guidelines of Canada's CDA-AMC ([2017](https://www.cda-amc.ca/sites/default/files/pdf/guidelines_for_the_economic_evaluation_of_health_technologies_canada_4th_ed.pdf)), England's NICE ([2022](https://www.nice.org.uk/process/pmg36/chapter/economic-evaluation-2)), and the Netherlands' Zorginstituut Nederland ([2024](https://english.zorginstituutnederland.nl/documents/2024/01/16/guideline-for-economic-evaluations-in-healthcare)).
+
+Some settings also call for comparing each strategy with a single reference strategy, such as the current standard of care. NICE, for example, states that "pairwise comparisons may be presented when relevant and justified (for example, when the technology is expected to specifically displace individual comparators)". These comparisons complement the fully incremental analysis; they do not replace it.
+
+`calculate_ce_ref()` compares every strategy with a reference strategy given in `ref_str`. For each strategy, it gives the difference in cost and effect from the reference, the cost-effectiveness ratio (CER) of that difference, and its status relative to the reference (dominant, dominated, or in one of the two quadrants where a ratio is meaningful). The reference is listed first, followed by the other strategies in order of increasing cost. With `wtp`, the net monetary benefit and its difference from the reference are added. Using the HIV screening example, with the status quo as the reference:
+```{r}
+ce_ref_hiv <- calculate_ce_ref(cost = v_hiv_costs,
+                               effect = v_hiv_qalys,
+                               strategies = v_hiv_strat_names,
+                               ref_str = "status quo",
+                               wtp = 100000)
+ce_ref_hiv
+```
+
+Compared with the status quo, every screening strategy is more costly and more effective, so each has a CER. Annual screening has a CER below $100,000 per QALY and so looks cost-effective compared with the status quo, yet the fully incremental analysis above shows that it is strongly dominated by screening every 3 years, which costs less and gives more QALYs. This is why the comparison with a reference does not replace the fully incremental analysis.
+
+The `plot()` method draws the incremental cost-effectiveness plane centered at the reference strategy, with a segment from the reference to each strategy. The willingness-to-pay line stored in the object goes through the origin: strategies below it are cost-effective compared with the reference at that threshold.
+```{r}
+plot(ce_ref_hiv)
+```
+
+With many strategies, the segments are left out by default; `lines = TRUE` or `lines = FALSE` overrides this. For a PSA, `calculate_ce_ref_psa()` makes the same comparison from the mean costs and effects, and with `uncertainty = TRUE` adds 95% intervals for the differences and the proportion of PSA samples in each quadrant of the incremental plane. `plot.psa()` with `ref_str` shows the PSA samples themselves on the incremental plane. `summary.psa()` with `ref_str` gives the mean differences in cost and effect from the reference and, with `calc_sds = TRUE`, their standard deviations across the PSA samples.
 

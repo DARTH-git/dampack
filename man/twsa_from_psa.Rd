@@ -46,11 +46,28 @@ used in internal function calls of metamodel within other VOI functions.}
 Default: 2}
 }
 \value{
-An object of class \code{data.frame} and \code{twsa} with the results
-of the sensitivity analysis. Can be visualized with \code{\link{plot.twsa}}
+A \code{data.frame} of class \code{twsa} with the outcome of each strategy over a grid of
+values of \code{param1} and \code{param2}. It can be visualized with \code{\link{plot.twsa}}.
 }
 \description{
 This function displays a two-way sensitivity analysis (TWSA) graph
 by estimating a linear regression metamodel of a PSA for a given
 decision-analytic model
+}
+\examples{
+data("cancer_psa_data")
+l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
+                      effectiveness = cancer_psa_data$effectiveness,
+                      parameters = cancer_psa_data$parameters,
+                      strategies = cancer_psa_data$strategies)
+
+# strategy with the highest predicted net monetary benefit as two parameters vary
+df_twsa <- twsa_from_psa(l_psa, param1 = "pFailChemo", param2 = "muDieCancer",
+                         outcome = "nmb", wtp = 1e5)
+head(df_twsa)
+plot(df_twsa)
+
+}
+\seealso{
+\code{\link{plot.twsa}}, \code{\link{run_twsa_det}}
 }

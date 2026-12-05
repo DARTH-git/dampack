@@ -68,7 +68,7 @@ l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
                       effectiveness = cancer_psa_data$effectiveness,
                       parameters = cancer_psa_data$parameters,
                       strategies = cancer_psa_data$strategies)
-df_owsa <- owsa(l_psa, params = c("pFailChemo", "pFailSurg"), outcome = "nmb", wtp = 1e5)
+df_owsa <- owsa_from_psa(l_psa, params = c("pFailChemo", "pFailSurg"), outcome = "nmb", wtp = 1e5)
 plot(df_owsa)
 
 # highlight a base case value of each parameter (here, close to its PSA mean), in black and white

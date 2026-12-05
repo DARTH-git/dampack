@@ -104,11 +104,13 @@ reference:
       - run_twsa_det
       - create_dsa_oneway
       - create_dsa_twoway
-      - owsa
+      - owsa_from_psa
+      - owsa_from_dsa
       - plot.owsa
       - owsa_tornado
       - owsa_opt_strat
-      - twsa
+      - twsa_from_psa
+      - twsa_from_dsa
       - plot.twsa
 
   - title: Generating PSA samples and running a model

@@ -10,7 +10,7 @@
 #' @param currency currency symbol or word used to label costs (e.g., `"$"`, `"£"`, `"€"`).
 #' @param parameters optional data frame with the parameter values of each PSA sample (one row per
 #' sample, in the same order as in `bcea`). BCEA objects do not store parameter values; supply them
-#' to use parameter-based analyses such as [calc_evppi()] or [owsa()].
+#' to use parameter-based analyses such as [calc_evppi()] or [owsa_from_psa()].
 #'
 #' @return [bcea_to_psa()] returns a `psa` object (see [make_psa_obj()]) with one strategy per
 #' intervention in `bcea`, keeping the intervention names. [psa_to_bcea()] returns a `bcea` object.

@@ -2,7 +2,7 @@
 % Please edit documentation in R/owsa.R
 \name{owsa}
 \alias{owsa}
-\title{One-way sensitivity analysis}
+\title{One-way sensitivity analysis (deprecated)}
 \usage{
 owsa(
   sa_obj,
@@ -16,9 +16,7 @@ owsa(
 )
 }
 \arguments{
-\item{sa_obj}{sensitivity analysis object;
-either a probabilistic sensitivity analysis (\code{\link{make_psa_obj}}) or
-a deterministic sensitivity analysis object (\code{\link{run_owsa_det}})}
+\item{sa_obj}{a \code{psa} object, or a \code{dsa_oneway} object.}
 
 \item{params}{string vector with the name(s) of the parameter of interest. Defaults to all.}
 
@@ -42,33 +40,13 @@ used in internal function calls of metamodel within other VOI functions.}
 Default: 2}
 }
 \value{
-An object of class \code{data.frame} and \code{owsa} with the results of the sensitivity analysis.
-Can be visualized with \code{\link{plot.owsa}, \link{owsa_tornado}, and \link{owsa_opt_strat}}
+An \code{owsa} object, as returned by \code{\link[=owsa_from_psa]{owsa_from_psa()}} or
+\code{\link[=owsa_from_dsa]{owsa_from_dsa()}}.
 }
 \description{
-When used on a PSA object, this function uses a polynomial regression metamodel to predict the
-average outcome of a decision-analytic model as a function of a single input parameter.
-When used on a DSA object, this function uses the DSA results directly to show how the selected outcome varies
-as a function of the input parameter of interest. In the DSA context, this function is called
-internally by \code{\link{run_owsa_det}} and should not be called by the user. In the PSA context,
-the user must use this function to produce an \code{owsa} object.
+\code{owsa()} is deprecated: use \code{\link[=owsa_from_psa]{owsa_from_psa()}} for a PSA object and
+\code{\link[=owsa_from_dsa]{owsa_from_dsa()}} for a \code{dsa_oneway} object. \code{\link[=run_owsa_det]{run_owsa_det()}} returns \code{owsa}
+objects directly. \code{owsa()} still works and passes its arguments on, with a
+deprecation warning.
 }
-\examples{
-data("cancer_psa_data")
-l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
-                      effectiveness = cancer_psa_data$effectiveness,
-                      parameters = cancer_psa_data$parameters,
-                      strategies = cancer_psa_data$strategies)
-
-# metamodel predictions of the net monetary benefit as each parameter varies
-df_owsa <- owsa(l_psa, params = c("pFailChemo", "pFailSurg", "cChemo"),
-                outcome = "nmb", wtp = 1e5)
-head(df_owsa)
-plot(df_owsa)
-
-# parameter ranges can be given, and only some strategies kept
-df_owsa_chemo <- owsa(l_psa, params = "pFailChemo", ranges = list(pFailChemo = c(0.3, 0.5)),
-                      outcome = "nmb", wtp = 1e5, strategies = c("Chemo", "Surgery"))
-plot(df_owsa_chemo)
-
-}
+\keyword{internal}

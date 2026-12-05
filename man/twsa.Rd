@@ -2,7 +2,7 @@
 % Please edit documentation in R/twsa.R
 \name{twsa}
 \alias{twsa}
-\title{Two-way sensitivity analysis using linear regression metamodeling}
+\title{Two-way sensitivity analysis (deprecated)}
 \usage{
 twsa(
   sa_obj,
@@ -17,9 +17,7 @@ twsa(
 )
 }
 \arguments{
-\item{sa_obj}{sensitivity analysis object;
-either a probabilistic sensitivity analysis (\code{\link{make_psa_obj}}) or
-a two-way deterministic sensitivity analysis object (\code{\link{create_dsa_twoway}})}
+\item{sa_obj}{a \code{psa} object, or a \code{dsa_twoway} object.}
 
 \item{param1}{String with the name of the first parameter of interest}
 
@@ -45,28 +43,13 @@ used in internal function calls of metamodel within other VOI functions.}
 Default: 2}
 }
 \value{
-A \code{data.frame} of class \code{twsa} with the outcome of each strategy over a grid of
-values of \code{param1} and \code{param2}. It can be visualized with \code{\link{plot.twsa}}.
+A \code{twsa} object, as returned by \code{\link[=twsa_from_psa]{twsa_from_psa()}} or
+\code{\link[=twsa_from_dsa]{twsa_from_dsa()}}.
 }
 \description{
-This function displays a two-way sensitivity analysis (TWSA) graph
-by estimating a linear regression metamodel of a PSA for a given
-decision-analytic model
+\code{twsa()} is deprecated: use \code{\link[=twsa_from_psa]{twsa_from_psa()}} for a PSA object and
+\code{\link[=twsa_from_dsa]{twsa_from_dsa()}} for a \code{dsa_twoway} object. \code{\link[=run_twsa_det]{run_twsa_det()}} returns \code{twsa}
+objects directly. \code{twsa()} still works and passes its arguments on, with a
+deprecation warning.
 }
-\examples{
-data("cancer_psa_data")
-l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
-                      effectiveness = cancer_psa_data$effectiveness,
-                      parameters = cancer_psa_data$parameters,
-                      strategies = cancer_psa_data$strategies)
-
-# strategy with the highest predicted net monetary benefit as two parameters vary
-df_twsa <- twsa(l_psa, param1 = "pFailChemo", param2 = "muDieCancer",
-                outcome = "nmb", wtp = 1e5)
-head(df_twsa)
-plot(df_twsa)
-
-}
-\seealso{
-\code{\link{plot.twsa}}, \code{\link{run_twsa_det}}
-}
+\keyword{internal}

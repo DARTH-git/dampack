@@ -43,7 +43,15 @@ test_that("correct class members", {
 # plots
 test_that("dsa plots", {
   dsa <- create_dsa_oneway(ps, es, strategies, cs)
-  o <- owsa(dsa, outcome = "nmb", wtp = 1e5)
+  o <- owsa_from_dsa(dsa, outcome = "nmb", wtp = 1e5)
   expect_silent(owsa_tornado(o, min_rel_diff = 0))
   expect_silent(owsa_opt_strat(o))
+})
+
+# like twsa_from_dsa(), the default outcome must resolve to "eff" (#210, #285)
+test_that("owsa_from_dsa() works with the default outcome", {
+  dsa <- create_dsa_oneway(ps, es, strategies, cs)
+  o <- owsa_from_dsa(dsa)
+  expect_s3_class(o, "owsa")
+  expect_equal(o$outcome_val[o$parameter == "p1" & o$strategy == "s1"], e1$s1)
 })

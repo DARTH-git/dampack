@@ -1,7 +1,7 @@
 #' Create one-way deterministic sensitivity analysis object
 #'
 #' @description The object returned by this function can be passed to
-#' \code{\link{owsa}} to do a one-way sensitivity analysis on each
+#' \code{\link{owsa_from_dsa}} to do a one-way sensitivity analysis on each
 #' parameter of interest.
 #'
 #' @inheritParams create_sa
@@ -18,7 +18,7 @@
 #' ...            \tab ... \cr
 #' }
 #'
-#' @return a class \code{dsa_oneway} object that can be passed to the \code{\link{owsa}} function
+#' @return a class \code{dsa_oneway} object that can be passed to the \code{\link{owsa_from_dsa}} function
 #' to visualize the one-way sensitivity analyses contained in the object.
 #'
 #' @seealso \code{\link{run_owsa_det}}, which runs a model function over the parameter ranges,
@@ -46,7 +46,7 @@
 #' l_dsa
 #'
 #' # one-way sensitivity analysis of the net monetary benefit at a WTP of 50,000
-#' df_owsa <- owsa(l_dsa, outcome = "nmb", wtp = 5e4)
+#' df_owsa <- owsa_from_dsa(l_dsa, outcome = "nmb", wtp = 5e4)
 #' plot(df_owsa)
 #' owsa_opt_strat(df_owsa)
 #' @export

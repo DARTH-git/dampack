@@ -61,7 +61,7 @@ l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
                       effectiveness = cancer_psa_data$effectiveness,
                       parameters = cancer_psa_data$parameters,
                       strategies = cancer_psa_data$strategies)
-df_owsa <- owsa(l_psa, outcome = "nmb", wtp = 1e5)
+df_owsa <- owsa_from_psa(l_psa, outcome = "nmb", wtp = 1e5)
 
 # parameters driving the net monetary benefit of Chemo
 owsa_tornado(df_owsa, select_str = "Chemo", outcome_name = "NMB")

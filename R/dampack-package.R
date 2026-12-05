@@ -26,8 +26,9 @@
 #'   rely on.}
 #'   \item{Deterministic sensitivity analysis}{[run_owsa_det()] and
 #'   [run_twsa_det()] run one-way and two-way sensitivity analyses on a
-#'   user-supplied model; [owsa()] and [twsa()] derive them from a PSA. Plot
-#'   them with `plot()`, [owsa_tornado()], and [owsa_opt_strat()].}
+#'   user-supplied model; [owsa_from_psa()] and [twsa_from_psa()] derive them
+#'   from a PSA. Plot them with `plot()`, [owsa_tornado()], and
+#'   [owsa_opt_strat()].}
 #'   \item{Generating a PSA}{[gen_psa_samp()] draws parameter samples from
 #'   common distributions (with helpers such as [beta_params()] and
 #'   [gamma_params()] for method-of-moments parameters), and [run_psa()] runs

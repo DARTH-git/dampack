@@ -44,11 +44,11 @@ test_that("metamodel-based analyses work with non-syntactic names", {
   l_mm <- metamodel("oneway", l_psa, params = "pFailChemo", outcome = "nmb", wtp = 50000)
   expect_identical(l_mm$strategies, v_names)
 
-  df_owsa <- owsa(l_psa, params = "pFailChemo", outcome = "nmb", wtp = 50000)
+  df_owsa <- owsa_from_psa(l_psa, params = "pFailChemo", outcome = "nmb", wtp = 50000)
   expect_setequal(as.character(unique(df_owsa$strategy)), v_names)
 
-  df_twsa <- twsa(l_psa, param1 = "pFailChemo", param2 = "pFailRadio",
-                  outcome = "nmb", wtp = 50000)
+  df_twsa <- twsa_from_psa(l_psa, param1 = "pFailChemo", param2 = "pFailRadio",
+                           outcome = "nmb", wtp = 50000)
   expect_setequal(as.character(unique(df_twsa$strategy)), v_names)
 
   df_evppi <- calc_evppi(l_psa, wtp = c(50000, 100000), params = "pFailChemo",
@@ -61,7 +61,7 @@ test_that("plot legends show the names exactly as typed", {
   expect_setequal(guide_labels(plot(l_psa)), v_names)
   expect_setequal(guide_labels(plot(ceac(l_psa, v_wtp))), v_names)
   expect_setequal(guide_labels(plot(calc_exp_loss(l_psa, v_wtp))), v_names)
-  df_owsa <- owsa(l_psa, params = "pFailChemo", outcome = "nmb", wtp = 50000)
+  df_owsa <- owsa_from_psa(l_psa, params = "pFailChemo", outcome = "nmb", wtp = 50000)
   expect_setequal(guide_labels(plot(df_owsa)), v_names)
 })
 

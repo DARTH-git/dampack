@@ -15,7 +15,7 @@ psa_big <- make_psa_obj(cancer_psa_data$cost, cancer_psa_data$effectiveness,
                         cancer_psa_data$parameters, cancer_psa_data$strategies)
 
 test_that("metamod object has correct classes", {
-  o <- owsa(psa_big, outcome = "eff", wtp = 100000)
+  o <- owsa_from_psa(psa_big, outcome = "eff", wtp = 100000)
   expect_s3_class(o, "owsa")
   expect_s3_class(o, "data.frame")
 })
@@ -23,7 +23,7 @@ test_that("metamod object has correct classes", {
 # methods
 
 test_that("plot.owsa returns a ggplot object", {
-  o <- owsa(psa_big, outcome = "nhb", wtp = 100000)
+  o <- owsa_from_psa(psa_big, outcome = "nhb", wtp = 100000)
   g <- plot(o)
   expect_s3_class(g, "ggplot")
 })
@@ -31,7 +31,7 @@ test_that("plot.owsa returns a ggplot object", {
 # test basecase argument for plot.owsa
 # black-and-white plots must distinguish strategies by line type (#176)
 test_that("plot.owsa(col = 'bw') gives each strategy its own line type", {
-  o <- owsa(psa_big, params = c("pFailChemo", "cSurg"), outcome = "nhb", wtp = 100000)
+  o <- owsa_from_psa(psa_big, params = c("pFailChemo", "cSurg"), outcome = "nhb", wtp = 100000)
   g <- plot(o, col = "bw")
   expect_warning(ggplot2::ggplot_build(g), NA)
   d <- ggplot2::layer_data(g, 1)
@@ -45,13 +45,13 @@ test_that("plot.owsa(col = 'bw') gives each strategy its own line type", {
 
 # colored plots are unchanged
 test_that("plot.owsa(col = 'full') still maps strategies to color", {
-  o <- owsa(psa_big, params = "pFailChemo", outcome = "nhb", wtp = 100000)
+  o <- owsa_from_psa(psa_big, params = "pFailChemo", outcome = "nhb", wtp = 100000)
   d <- ggplot2::layer_data(plot(o, col = "full"), 1)
   expect_equal(length(unique(d$colour)), length(unique(o$strategy)))
 })
 
 test_that("plot.owsa basecase argument", {
-  o <- owsa(psa_big, outcome = "nhb", wtp = 100000)
+  o <- owsa_from_psa(psa_big, outcome = "nhb", wtp = 100000)
   # all params except 1
   p <- plot(o,
             basecase = list(cRadio = 10000, cSurg = 30000, muDieCancer = 0.2,
@@ -67,7 +67,7 @@ test_that("plot.owsa basecase argument", {
 
 # test owsa tornado
 test_that("owsa_tornado", {
-  o <- owsa(psa_big, outcome = "nmb", wtp = 100000)
+  o <- owsa_from_psa(psa_big, outcome = "nmb", wtp = 100000)
 
   # returning plot
   p <- owsa_tornado(o)
@@ -89,7 +89,7 @@ test_that("owsa_tornado", {
 })
 
 test_that("owsa_opt_strat", {
-  o <- owsa(psa_big, outcome = "nhb", wtp = 100000)
+  o <- owsa_from_psa(psa_big, outcome = "nhb", wtp = 100000)
 
   # returning plot
   p <- owsa_opt_strat(o)
@@ -128,7 +128,7 @@ test_that("owsa_opt_strat() bars meet at the switch points", {
 })
 
 test_that("owsa_opt_strat() returns the same data as before", {
-  o <- owsa(psa_big, params = c("pFailChemo", "cSurg"), outcome = "nmb", wtp = 100000)
+  o <- owsa_from_psa(psa_big, params = c("pFailChemo", "cSurg"), outcome = "nmb", wtp = 100000)
   d <- owsa_opt_strat(o, return = "data")
   expect_true(all(c("parameter", "strategy", "pmin", "pmax") %in% names(d)))
   # pmin and pmax are observed parameter values
@@ -150,13 +150,13 @@ test_that("owsa_opt_strat(plot_const = FALSE) leaves out parameters with one opt
 })
 
 # a psa object with both effectiveness and other_outcome must keep using effectiveness
-test_that("owsa() uses effectiveness, not other_outcome, when both are given", {
+test_that("owsa_from_psa() uses effectiveness, not other_outcome, when both are given", {
   psa_other <- make_psa_obj(cancer_psa_data$cost, cancer_psa_data$effectiveness,
                             cancer_psa_data$parameters, cancer_psa_data$strategies,
                             other_outcome = cancer_psa_data$effectiveness * 10)
   for (out in c("eff", "nmb")) {
-    o_ref <- owsa(psa_big, params = "pFailChemo", outcome = out, wtp = 100000)
-    o_other <- owsa(psa_other, params = "pFailChemo", outcome = out, wtp = 100000)
+    o_ref <- owsa_from_psa(psa_big, params = "pFailChemo", outcome = out, wtp = 100000)
+    o_other <- owsa_from_psa(psa_other, params = "pFailChemo", outcome = out, wtp = 100000)
     expect_equal(o_other$outcome_val, o_ref$outcome_val)
   }
 })

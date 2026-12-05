@@ -41,13 +41,13 @@ the \code{strategies} vector.}
 \item{currency}{symbol for the currency being used (ex. "$", "£")}
 }
 \value{
-a class \code{dsa_twoway} object that can be passed to the \code{\link{twsa}} function
+a class \code{dsa_twoway} object that can be passed to the \code{\link{twsa_from_dsa}} function
 to visualize the two-way sensitivity analysis contained in the object.
 }
 \description{
 The object returned by this function can be passed to
-\code{\link{twsa}} to do a two-way sensitivity analysis on the two
-parameters of interest.
+\code{\link{twsa_from_dsa}} to do a two-way sensitivity analysis on the
+two parameters of interest.
 }
 \examples{
 # Outcomes of two strategies on a 5 x 5 grid of the failure probability p_fail and
@@ -66,7 +66,7 @@ l_dsa <- create_dsa_twoway(parameters = df_params,
 l_dsa
 
 # strategy with the highest net monetary benefit at a WTP of 50,000
-df_twsa <- twsa(l_dsa, outcome = "nmb", wtp = 5e4)
+df_twsa <- twsa_from_dsa(l_dsa, outcome = "nmb", wtp = 5e4)
 plot(df_twsa)
 }
 \seealso{

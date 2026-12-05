@@ -42,12 +42,12 @@ the \code{strategies} vector.}
 \item{currency}{symbol for the currency being used (ex. "$", "£")}
 }
 \value{
-a class \code{dsa_oneway} object that can be passed to the \code{\link{owsa}} function
+a class \code{dsa_oneway} object that can be passed to the \code{\link{owsa_from_dsa}} function
 to visualize the one-way sensitivity analyses contained in the object.
 }
 \description{
 The object returned by this function can be passed to
-\code{\link{owsa}} to do a one-way sensitivity analysis on each
+\code{\link{owsa_from_dsa}} to do a one-way sensitivity analysis on each
 parameter of interest.
 }
 \examples{
@@ -72,7 +72,7 @@ l_dsa <- create_dsa_oneway(parameters = df_params,
 l_dsa
 
 # one-way sensitivity analysis of the net monetary benefit at a WTP of 50,000
-df_owsa <- owsa(l_dsa, outcome = "nmb", wtp = 5e4)
+df_owsa <- owsa_from_dsa(l_dsa, outcome = "nmb", wtp = 5e4)
 plot(df_owsa)
 owsa_opt_strat(df_owsa)
 }

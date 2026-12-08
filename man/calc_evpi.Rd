@@ -35,7 +35,7 @@ psa_cancer <- make_psa_obj(cost = cancer_psa_data$cost,
                            strategies = cancer_psa_data$strategies)
 
 # define wtp threshold vector (can also use a single wtp)
-wtp <- seq(1e4, 1e5, by = 1e4)
+wtp <- seq(10000, 100000, by = 10000)
 evpi <- calc_evpi(psa_cancer, wtp)
 plot(evpi) # see ?plot.evpi for options
 
@@ -48,11 +48,5 @@ plot(evpi) + ggtitle("Expected Value of Perfect Information")
 \seealso{
 \code{\link{plot.evpi}}, \code{\link{make_psa_obj}}
 }
-\keyword{benefit}
-\keyword{expected}
-\keyword{information;}
-\keyword{monetary}
-\keyword{net}
-\keyword{of}
-\keyword{perfect}
-\keyword{value}
+\concept{expected value of perfect information}
+\concept{net monetary benefit}

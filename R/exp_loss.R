@@ -30,7 +30,7 @@
 #'                            effectiveness = cancer_psa_data$effectiveness,
 #'                            parameters = cancer_psa_data$parameters,
 #'                            strategies = cancer_psa_data$strategies)
-#' wtp <- seq(1e4, 1e5, by = 1e4)
+#' wtp <- seq(10000, 100000, by = 10000)
 #' exp_loss <- calc_exp_loss(psa_cancer, wtp)
 #'
 #' # can use head(), summary(), print(), etc.
@@ -112,6 +112,18 @@ calc_exp_loss <- function(psa, wtp) {
 #' @inheritParams add_common_aes
 #'
 #' @return A \code{ggplot2} object with the expected loss
+#' @seealso \code{\link{calc_exp_loss}}
+#' @examples
+#' data("cancer_psa_data")
+#' l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
+#'                       effectiveness = cancer_psa_data$effectiveness,
+#'                       parameters = cancer_psa_data$parameters,
+#'                       strategies = cancer_psa_data$strategies)
+#' df_exp_loss <- calc_exp_loss(l_psa, wtp = seq(10000, 100000, by = 10000))
+#' plot(df_exp_loss)
+#'
+#' # linear y axis, without the points or the frontier
+#' plot(df_exp_loss, log_y = FALSE, points = FALSE, frontier = FALSE)
 #' @import ggplot2
 #' @importFrom rlang !!
 #' @importFrom rlang sym

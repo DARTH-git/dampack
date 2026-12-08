@@ -101,13 +101,15 @@ str(psa_cancer)
 A user can plot a `psa` object, which generates a ggplot showing the cost vs. effectiveness scatter plot of PSA samples, color-coded by strategy. Input options for plotting `psa` objects can be displayed by typing `?plot.psa` in the console. Each point in the plot represents the the cost and effectiveness of a specific strategy for a single sample of the PSA. The ellipses (shown by default) helps to visualize the clustering of PSA samples under each strategy on the cost-effectiveness plane.
 
 ```{r, fig.width = 7, fig.height = 5, fig.align = "center"}
-plot(psa_cancer)
+plot(psa_cancer) + 
+  ggtitle("CE - scatter plot")
 ```
 
 One can also visualize a scatter plot of cost and effectiveness outcomes for each strategy incremental to a reference strategy by passing the name of the reference strategy to the `ref_str` argument. The strategy name must exactly match the spelling and case of the strategy names within the `psa` object. Below, we use the chemotherapy strategy (named "Chemo" within the `psa` object) as the reference. Presenting the outcomes for the remaining strategies in reference to the chemotherapy strategy, we can clearly see that cost-effectiveness outcomes for the radiation and surgery treatments generally fall in the southwest quadrant, meaning that these strategies tend to cost less but also achieve lower health benefits than the chemotherapy strategy.
 
 ```{r, fig.width = 7, fig.height = 5, fig.align = "center"}
-plot(psa_cancer, ref_str = "Chemo") # Selects the "Chemo" strategy as reference
+plot(psa_cancer, ref_str = "Chemo") + # Selects the "Chemo" strategy as reference 
+ggtitle("CE - scatter plot with a reference being Chemo")
 ```
 
 When you call `summary()` on a `psa` object, a data.frame is returned that displays the mean cost and mean effect across all of the PSA samples for each strategy. If `calc_sds` is set to `TRUE`, then the standard deviations for these outcomes are displayed as well.
@@ -124,7 +126,7 @@ Mean cost and effectiveness outcomes from a PSA can be analyzed incrementally us
 icers_cancer <- calculate_icers(cost = psa_sum$meanCost,
                          effect = psa_sum$meanEffect,
                          strategies = psa_sum$Strategy)
-plot(icers_cancer)
+plot(icers_cancer) # title can be added with +ggtitle("text title")
 ```
 
 ## Cost-effectiveness Acceptability Curve

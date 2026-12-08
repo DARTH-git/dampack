@@ -42,7 +42,7 @@ run_sick_sicker_model <- function(l_params, verbose = FALSE) {
     # -- initial cohort distribution: v_s_init
     # -- vector of annual state utilities: v_state_utility = c(u_H, u_S1, u_S2, u_D)
     # -- vector of annual state costs: v_state_cost = c(c_H, c_S1, c_S2, c_D)
-    # -- time horizon (in annual cycles): n_cyles
+    # -- time horizon (in annual cycles): n_cylces
     # -- annual discount rate: r_disc
 
     ####### SET INTERNAL PARAMETERS #########################################

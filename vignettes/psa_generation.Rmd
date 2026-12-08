@@ -49,13 +49,13 @@ run_sick_sicker_model <- function(l_params, verbose = FALSE) {
 
     # state names
     v_names_states <- c("H", "S1", "S2", "D")
-    n_states <- length(v_names_states)
+    n_states       <- length(v_names_states)
 
     # vector of discount weights
     v_dw  <- 1 / ((1 + r_disc) ^ (0:n_cycles))
 
     # state rewards
-    v_state_cost <- c("H" = c_H, "S1" = c_S1, "S2" = c_S2, "D" = c_D)
+    v_state_cost    <- c("H" = c_H, "S1" = c_S1, "S2" = c_S2, "D" = c_D)
     v_state_utility <- c("H" = u_H, "S1" = u_S1, "S2" = u_S2, "D" = u_D)
 
     # transition probability values
@@ -74,15 +74,15 @@ run_sick_sicker_model <- function(l_params, verbose = FALSE) {
     # From H
     m_P["H", "H"]   <- (1 - p_HD) * (1 - p_HS1)
     m_P["H", "S1"]  <- (1 - p_HD) * p_HS1
-    m_P["H", "D"]   <- p_HD
+    m_P["H", "D"]   <-      p_HD
     # From S1
     m_P["S1", "H"]  <- (1 - p_S1D) * p_S1H
     m_P["S1", "S1"] <- (1 - p_S1D) * (1 - (p_S1H + p_S1S2))
     m_P["S1", "S2"] <- (1 - p_S1D) * p_S1S2
-    m_P["S1", "D"]  <- p_S1D
+    m_P["S1", "D"]  <-      p_S1D
     # From S2
     m_P["S2", "S2"] <- 1 - p_S2D
-    m_P["S2", "D"]  <- p_S2D
+    m_P["S2", "D"]  <-     p_S2D
     # From D
     m_P["D", "D"]   <- 1
 
@@ -107,15 +107,15 @@ run_sick_sicker_model <- function(l_params, verbose = FALSE) {
     ############# PROCESS ###########################################
 
     m_Trace[1, ] <- v_s_init # initialize Markov trace
-    v_C[1] <- 0 # no upfront costs
-    v_Q[1] <- 0 # no upfront QALYs
+    v_C[1]       <- 0 # no upfront costs
+    v_Q[1]       <- 0 # no upfront QALYs
 
     for (t in 1:n_cycles) { # throughout the number of cycles
       m_Trace[t + 1, ] <- m_Trace[t, ] %*% m_P # calculate trace for cycle (t + 1) based on cycle t
-
-      v_C[t + 1] <- m_Trace[t + 1, ] %*% v_state_cost
-
-      v_Q[t + 1] <- m_Trace[t + 1, ] %*% v_state_utility
+      
+            v_C[t + 1] <- m_Trace[t + 1, ] %*% v_state_cost
+            
+            v_Q[t + 1] <- m_Trace[t + 1, ] %*% v_state_utility
 
     }
 

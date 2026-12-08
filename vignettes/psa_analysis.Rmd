@@ -1,8 +1,9 @@
 ---
 title: "Probabilistic Sensitivity Analysis"
-author: "Fernando Alarid-Escudero, Greg Knowlton, Eva Enns, and the DARTH Team"
+author: "Eva Enns, Fernando Alarid-Escudero, and the DARTH Team"
 date: "`r Sys.Date()`"
 output: rmarkdown::html_vignette
+bibliography: references.bib
 vignette: >
   %\VignetteIndexEntry{Probabilistic Sensitivity Analysis}
   %\VignetteEngine{knitr::rmarkdown}
@@ -23,13 +24,18 @@ knitr::opts_chunk$set(
  
 # Overview
 
-The probabilistic sensitivity analysis (PSA) object is a key part of the `dampack` package. In this vignette, we discuss the goals of a probabilistic sensitivity analysis, how to create the `dampack` PSA object from an existing PSA dataset, and what can be done once the PSA object is created in `dampack`.
+In this vignette, we discuss the goals of a probabilistic sensitivity analysis (PSA), how to create the `dampack` `psa` object from an existing PSA dataset, and what analysis can be done on the `psa` object using `dampack` functions.
 
-`dampack` has additional functionality for generating a PSA dataset with a user-defined R-based decision model and specified parameter distributions. Those methods are covered in the `psa_generation` vignette (type `vignette("psa_generation", package = "dampack")` in the console after installing the `dampack` package). Even if you intend to generate your own PSA dataset using `dampack`, it is recommended that you continue reading this vignette (`psa_analysis`) first.
+`dampack` has additional functionality for generating a PSA dataset from a user-specified, R-based decision model. Those methods are covered in the `psa_generation` vignette (type `vignette("psa_generation", package = "dampack")` in the console after installing the `dampack` package). Even if you intend to generate your own PSA dataset using `dampack`, it is recommended that you continue reading this vignette (`psa_analysis`) first.
+
+By the end of this vignette, you will be able to do the following with a `psa` object:
+- visualize and summarize outcome uncertainty;
+- assess decision uncertainty with cost-effectiveness acceptability curves and expected loss curves;
+- construct and visualize one-way and two-way sensitivity analyses.
 
 ## Probability Sensitivity Analysis: An Introduction
 
-The purpose of a PSA is to translate model parameter uncertainty into decision uncertainty, measured as the probability that a given strategy is optimal. In the context of cost-effectiveness analysis, this is the probability that a given strategy is cost-effective, defined as achieving the maximum health benefit at a cost per unit benefit gained less than a defined maximum willingness-to-pay (WTP) per unit benefit. The cost-effective strategy is equivalently defined as the strategy that maximizes the net monetary benefit (NMB) calculated as WTP * Benefit - Cost, with an appropriately set WTP. Thus, in the PSA examples, we will generally use NMB as the outcome of each strategy.
+The purpose of a PSA is to translate model parameter uncertainty into decision uncertainty, measured as the probability that a given strategy is optimal. In the context of cost-effectiveness analysis, this is the probability that a given strategy is cost-effective, defined as achieving the maximum health benefit at a cost per unit benefit gained less than a defined maximum willingness-to-pay (WTP) per unit benefit. The cost-effective strategy is equivalently defined as the strategy that has the highest net monetary benefit (NMB). For a strategy with cost $C$ and effectiveness $E$ and a decision-maker WTP of $\lambda$, $\text{NMB} = \lambda E - C$.
 
 Parameter uncertainty is reflected in probability distributions defined for each model parameter. Common distributions include the normal, beta, gamma, and log-normal distributions. To generate a single PSA sample, a value is randomly drawn for each parameter from its respective distribution. The model is then run for that set of parameter values to calculate the resulting outcomes of interest for each strategy. A large number of PSA samples, say 10,000, are generated in this way, with each iteration using one set of values from the distributions of the parameters and each iteration yielding one set of outcome values. The resulting distribution of outcome values across the PSA samples translates into decision uncertainty when certain strategies are favored in some samples but not in others.
 
@@ -140,7 +146,7 @@ WTP is the maximum amount a decision-maker is willing to pay for a one unit of h
 
 A strategy's cost-effectiveness is sometimes discussed in terms of either net health benefit or net monetary benefit. To calculate a strategy's net health benefit (NHB), its cost is divided by the willingness-to-pay threshold (WTP) and subtracted from its QALYs, NHB = QALYs - cost / WTP; to calculate its net monetary benefit (NMB), its QALYs are multiplied by the WTP and its cost is subtracted, NMB = QALYs x WTP - cost. Describing strategies in terms of net health benefit or net monetary benefit is convenient because it allows one to compare the cost-effectiveness of the strategies using a single metric, but these comparisons are sometimes very sensitive to the exact WTP threshold that is used to convert QALYs to currency, or vice versa. The degree to which the choice of willingness-to-pay threshold influences the decision can be analyzed using a cost-effectiveness acceptability curve. The acceptability curves plot the relative frequency or probability that each strategy is cost-effective compared to the alternatives for varying values for society's willingness-to-pay.
 
-text from AI bot: The net monetary benefit (NMB) of a strategy with effectiveness $E$ and cost $C$ at a willingness to pay $\lambda$ is $\text{NMB} = \lambda E - C$, so the optimal strategy is the one with the highest expected NMB. The cost-effectiveness acceptability curves (CEACs) show, at each WTP, the proportion of PSA samples in which each strategy has the highest NMB. The cost-effectiveness acceptability frontier (the squares) marks the optimal strategy at each WTP. The optimal strategy is not always the one most likely to be cost-effective. At a WTP of 40,000 to 50,000 dollars per QALY, surgery has the highest probability of being cost-effective, but chemotherapy, which has the highest expected NMB, is optimal.
+
 
 
 

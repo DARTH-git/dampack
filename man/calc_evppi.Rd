@@ -107,7 +107,7 @@ l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
 
 # EVPPI of the two treatment-failure probabilities, jointly, at three WTP thresholds
 l_evppi <- calc_evppi(l_psa,
-                      wtp = c(5e4, 1e5, 2e5),
+                      wtp = c(50000, 100000, 200000),
                       params = c("pFailChemo", "pFailSurg"),
                       outcome = "nmb",
                       k = 3,

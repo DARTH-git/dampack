@@ -21,7 +21,7 @@
 #'                            strategies = cancer_psa_data$strategies)
 #'
 #' # define wtp threshold vector (can also use a single wtp)
-#' wtp <- seq(1e4, 1e5, by = 1e4)
+#' wtp <- seq(10000, 100000, by = 10000)
 #' evpi <- calc_evpi(psa_cancer, wtp)
 #' plot(evpi) # see ?plot.evpi for options
 #'
@@ -83,7 +83,7 @@ calc_evpi <- function(psa, wtp, pop = 1) {
 #'                       effectiveness = cancer_psa_data$effectiveness,
 #'                       parameters = cancer_psa_data$parameters,
 #'                       strategies = cancer_psa_data$strategies)
-#' df_evpi <- calc_evpi(l_psa, wtp = seq(1e4, 1e5, by = 1e4))
+#' df_evpi <- calc_evpi(l_psa, wtp = seq(10000, 100000, by = 10000))
 #' plot(df_evpi)
 #'
 #' # change the labels and the number of axis ticks

@@ -111,7 +111,7 @@ plot(df_icers, plot_frontier_only = TRUE)
 
 # incremental cost-effectiveness plane, with the least costly strategy on the frontier at
 # the origin, and a WTP line through it
-plot(df_icers, incremental = TRUE, wtp = 1e5)
+plot(df_icers, incremental = TRUE, wtp = 100000)
 
 }
 \seealso{

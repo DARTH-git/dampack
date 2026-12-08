@@ -24,6 +24,6 @@ l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
                       parameters = cancer_psa_data$parameters,
                       strategies = cancer_psa_data$strategies)
 l_mm <- metamodel(analysis = "oneway", psa = l_psa, params = "pFailChemo",
-                  outcome = "nmb", wtp = 1e5)
+                  outcome = "nmb", wtp = 100000)
 print(l_mm)
 }

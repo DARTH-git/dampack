@@ -101,7 +101,7 @@
 #' # EVSI of a study of n additional patients that informs both failure probabilities,
 #' # which were each estimated from an initial study of n0 = 50 patients
 #' l_evsi <- calc_evsi(l_psa,
-#'                     wtp = 1e5,
+#'                     wtp = 100000,
 #'                     params = c("pFailSurg", "pFailChemo"),
 #'                     outcome = "nmb",
 #'                     k = 3,
@@ -114,7 +114,7 @@
 #' \donttest{
 #' # a separate initial and additional sample size for each parameter
 #' l_evsi_by_param <- calc_evsi(l_psa,
-#'                              wtp = c(5e4, 1e5, 2e5),
+#'                              wtp = c(50000, 100000, 200000),
 #'                              params = c("pFailSurg", "pFailChemo"),
 #'                              outcome = "nmb",
 #'                              k = 3,
@@ -440,13 +440,13 @@ predict_matrix_tensor_smooth_ga <- function(object,
 #'                       strategies = cancer_psa_data$strategies)
 #'
 #' # one WTP threshold and several sample sizes: EVSI by additional sample size
-#' l_evsi <- calc_evsi(l_psa, wtp = 1e5, params = "pFailSurg", outcome = "nmb",
+#' l_evsi <- calc_evsi(l_psa, wtp = 100000, params = "pFailSurg", outcome = "nmb",
 #'                     n = c(10, 50, 100, 200), n0 = 50, progress = FALSE)
 #' plot(l_evsi)
 #'
 #' \donttest{
 #' # several WTP thresholds and one sample size: EVSI by WTP threshold
-#' l_evsi_wtp <- calc_evsi(l_psa, wtp = c(5e4, 1e5, 2e5), params = "pFailSurg",
+#' l_evsi_wtp <- calc_evsi(l_psa, wtp = c(50000, 100000, 200000), params = "pFailSurg",
 #'                         outcome = "nmb", n = 100, n0 = 50, progress = FALSE)
 #' plot(l_evsi_wtp)
 #' }

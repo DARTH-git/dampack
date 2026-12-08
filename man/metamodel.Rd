@@ -77,7 +77,7 @@ summary(l_mm)
 # a two-way polynomial metamodel of the net monetary benefit of Chemo
 l_mm_twoway <- metamodel(analysis = "twoway", psa = l_psa,
                          params = c("pFailChemo", "cChemo"), strategies = "Chemo",
-                         outcome = "nmb", wtp = 1e5, type = "poly", poly.order = 2)
+                         outcome = "nmb", wtp = 100000, type = "poly", poly.order = 2)
 head(predict(l_mm_twoway, nsamp = 5))
 
 }

@@ -309,7 +309,7 @@ add_nmb <- function(df_icers, wtp, nhb, currency) {
 #' df_icers_unc
 #'
 #' # add the net monetary benefit of each strategy at a WTP of 100,000
-#' calculate_icers_psa(l_psa, wtp = 1e5)
+#' calculate_icers_psa(l_psa, wtp = 100000)
 #' @importFrom tidyr pivot_longer
 #' @export
 calculate_icers_psa <- function(psa, uncertainty = FALSE, wtp = NULL, nhb = FALSE) {
@@ -445,7 +445,7 @@ compute_icers <- function(non_d) {
 #'
 #' # incremental cost-effectiveness plane, with the least costly strategy on the frontier at
 #' # the origin, and a WTP line through it
-#' plot(df_icers, incremental = TRUE, wtp = 1e5)
+#' plot(df_icers, incremental = TRUE, wtp = 100000)
 #'
 #' @importFrom stringr str_sub
 #' @importFrom ggrepel geom_label_repel
@@ -618,7 +618,7 @@ plot.icers <- function(x,
 #' df_icers <- calculate_icers(cost = df_cdiff$meanCost,
 #'                             effect = df_cdiff$meanEffect,
 #'                             strategies = df_cdiff$Strategy,
-#'                             wtp = 1e5)
+#'                             wtp = 100000)
 #'
 #' # sequential table: each strategy on the frontier against the previous one
 #' df_icers

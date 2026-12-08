@@ -39,7 +39,7 @@ psa_cancer <- make_psa_obj(cost = cancer_psa_data$cost,
                            strategies = cancer_psa_data$strategies)
 
 # define wtp threshold vector (can also use a single wtp)
-wtp <- seq(1e4, 1e5, by = 1e4)
+wtp <- seq(10000, 100000, by = 10000)
 ceac_obj <- ceac(psa_cancer, wtp)
 plot(ceac_obj) # see ?plot.ceac for options
 

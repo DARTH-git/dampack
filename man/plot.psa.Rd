@@ -93,7 +93,7 @@ l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
 plot(l_psa)
 
 # incremental cost-effectiveness plane with Radio at the origin and a WTP line
-plot(l_psa, ref_str = "Radio", wtp = 1e5)
+plot(l_psa, ref_str = "Radio", wtp = 100000)
 
 # without ellipses, in black and white
 plot(l_psa, ellipse = FALSE, col = "bw")

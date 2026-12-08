@@ -62,14 +62,14 @@ l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
 
 # metamodel predictions of the net monetary benefit as each parameter varies
 df_owsa <- owsa_from_psa(l_psa, params = c("pFailChemo", "pFailSurg", "cChemo"),
-                         outcome = "nmb", wtp = 1e5)
+                         outcome = "nmb", wtp = 100000)
 head(df_owsa)
 plot(df_owsa)
 
 # parameter ranges can be given, and only some strategies kept
 df_owsa_chemo <- owsa_from_psa(l_psa, params = "pFailChemo",
                                ranges = list(pFailChemo = c(0.3, 0.5)),
-                               outcome = "nmb", wtp = 1e5,
+                               outcome = "nmb", wtp = 100000,
                                strategies = c("Chemo", "Surgery"))
 plot(df_owsa_chemo)
 

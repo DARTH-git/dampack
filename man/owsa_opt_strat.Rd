@@ -68,7 +68,7 @@ l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
                       parameters = cancer_psa_data$parameters,
                       strategies = cancer_psa_data$strategies)
 df_owsa <- owsa_from_psa(l_psa, params = c("pFailChemo", "pFailSurg", "cChemo"),
-                         outcome = "nmb", wtp = 1e5)
+                         outcome = "nmb", wtp = 100000)
 owsa_opt_strat(df_owsa)
 
 # only the parameters that change the optimal strategy

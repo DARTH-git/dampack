@@ -28,7 +28,7 @@
 #'
 #' # strategy with the highest predicted net monetary benefit as two parameters vary
 #' df_twsa <- twsa_from_psa(l_psa, param1 = "pFailChemo", param2 = "muDieCancer",
-#'                          outcome = "nmb", wtp = 1e5)
+#'                          outcome = "nmb", wtp = 100000)
 #' head(df_twsa)
 #' plot(df_twsa)
 #'
@@ -192,7 +192,7 @@ twsa_from_dsa <- function(dsa_twoway_obj,
 #'                       parameters = cancer_psa_data$parameters,
 #'                       strategies = cancer_psa_data$strategies)
 #' df_twsa <- twsa_from_psa(l_psa, param1 = "pFailChemo", param2 = "muDieCancer",
-#'                          outcome = "nmb", wtp = 1e5)
+#'                          outcome = "nmb", wtp = 100000)
 #' plot(df_twsa)
 #'
 #' # mark a base case (here, close to the PSA means), in black and white

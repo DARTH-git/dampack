@@ -59,7 +59,7 @@ df_icers_unc <- calculate_icers_psa(l_psa, uncertainty = TRUE)
 df_icers_unc
 
 # add the net monetary benefit of each strategy at a WTP of 100,000
-calculate_icers_psa(l_psa, wtp = 1e5)
+calculate_icers_psa(l_psa, wtp = 100000)
 }
 \seealso{
 \code{\link{plot.icers}}

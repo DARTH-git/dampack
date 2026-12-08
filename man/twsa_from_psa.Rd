@@ -63,7 +63,7 @@ l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
 
 # strategy with the highest predicted net monetary benefit as two parameters vary
 df_twsa <- twsa_from_psa(l_psa, param1 = "pFailChemo", param2 = "muDieCancer",
-                         outcome = "nmb", wtp = 1e5)
+                         outcome = "nmb", wtp = 100000)
 head(df_twsa)
 plot(df_twsa)
 

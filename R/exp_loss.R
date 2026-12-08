@@ -30,7 +30,7 @@
 #'                            effectiveness = cancer_psa_data$effectiveness,
 #'                            parameters = cancer_psa_data$parameters,
 #'                            strategies = cancer_psa_data$strategies)
-#' wtp <- seq(1e4, 1e5, by = 1e4)
+#' wtp <- seq(10000, 100000, by = 10000)
 #' exp_loss <- calc_exp_loss(psa_cancer, wtp)
 #'
 #' # can use head(), summary(), print(), etc.
@@ -119,7 +119,7 @@ calc_exp_loss <- function(psa, wtp) {
 #'                       effectiveness = cancer_psa_data$effectiveness,
 #'                       parameters = cancer_psa_data$parameters,
 #'                       strategies = cancer_psa_data$strategies)
-#' df_exp_loss <- calc_exp_loss(l_psa, wtp = seq(1e4, 1e5, by = 1e4))
+#' df_exp_loss <- calc_exp_loss(l_psa, wtp = seq(10000, 100000, by = 10000))
 #' plot(df_exp_loss)
 #'
 #' # linear y axis, without the points or the frontier

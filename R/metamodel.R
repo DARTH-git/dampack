@@ -50,7 +50,7 @@
 #' # a two-way polynomial metamodel of the net monetary benefit of Chemo
 #' l_mm_twoway <- metamodel(analysis = "twoway", psa = l_psa,
 #'                          params = c("pFailChemo", "cChemo"), strategies = "Chemo",
-#'                          outcome = "nmb", wtp = 1e5, type = "poly", poly.order = 2)
+#'                          outcome = "nmb", wtp = 100000, type = "poly", poly.order = 2)
 #' head(predict(l_mm_twoway, nsamp = 5))
 #'
 #' @importFrom stats as.formula formula getCall lm
@@ -334,7 +334,7 @@ mm_run_reg <- function(analysis, dep, params, dat, type, poly.order, k,
 #'                       parameters = cancer_psa_data$parameters,
 #'                       strategies = cancer_psa_data$strategies)
 #' l_mm <- metamodel(analysis = "oneway", psa = l_psa, params = "pFailChemo",
-#'                   outcome = "nmb", wtp = 1e5)
+#'                   outcome = "nmb", wtp = 100000)
 #' print(l_mm)
 #' @export
 print.metamodel <- function(x, ...) {
@@ -368,7 +368,7 @@ print.metamodel <- function(x, ...) {
 #'                       strategies = cancer_psa_data$strategies)
 #'
 #' # which parameters explain most of the variation in the net monetary benefit?
-#' l_mm <- metamodel(analysis = "oneway", psa = l_psa, outcome = "nmb", wtp = 1e5)
+#' l_mm <- metamodel(analysis = "oneway", psa = l_psa, outcome = "nmb", wtp = 100000)
 #' summary(l_mm)
 #' @export
 summary.metamodel <- function(object, ...) {

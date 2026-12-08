@@ -62,7 +62,7 @@ l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
                       effectiveness = cancer_psa_data$effectiveness,
                       parameters = cancer_psa_data$parameters,
                       strategies = cancer_psa_data$strategies)
-l_evppi <- calc_evppi(l_psa, wtp = c(5e4, 1e5, 2e5), params = "pFailChemo",
+l_evppi <- calc_evppi(l_psa, wtp = c(50000, 100000, 200000), params = "pFailChemo",
                       progress = FALSE)
 plot(l_evppi)
 

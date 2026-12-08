@@ -66,7 +66,7 @@ l_dsa <- create_dsa_twoway(parameters = df_params,
 l_dsa
 
 # strategy with the highest net monetary benefit at a WTP of 50,000
-df_twsa <- twsa_from_dsa(l_dsa, outcome = "nmb", wtp = 5e4)
+df_twsa <- twsa_from_dsa(l_dsa, outcome = "nmb", wtp = 50000)
 plot(df_twsa)
 }
 \seealso{

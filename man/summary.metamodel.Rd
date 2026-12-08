@@ -25,6 +25,6 @@ l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
                       strategies = cancer_psa_data$strategies)
 
 # which parameters explain most of the variation in the net monetary benefit?
-l_mm <- metamodel(analysis = "oneway", psa = l_psa, outcome = "nmb", wtp = 1e5)
+l_mm <- metamodel(analysis = "oneway", psa = l_psa, outcome = "nmb", wtp = 100000)
 summary(l_mm)
 }

@@ -49,7 +49,7 @@ corresponding to the specified outcomes.
 # and with half that probability under the new treatment, which costs c_trt. A failure
 # costs 20,000 and loses 2 QALYs. FUN takes a named list of parameters and returns a data
 # frame with the strategy names in its first column and one column per outcome.
-f_model <- function(l_params, wtp = 5e4) {
+f_model <- function(l_params, wtp = 50000) {
   v_p_fail <- l_params$p_fail * c(1, 0.5)
   v_cost <- c(0, l_params$c_trt) + 20000 * v_p_fail
   v_qaly <- 10 - 2 * v_p_fail

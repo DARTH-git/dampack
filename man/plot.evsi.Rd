@@ -71,13 +71,13 @@ l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
                       strategies = cancer_psa_data$strategies)
 
 # one WTP threshold and several sample sizes: EVSI by additional sample size
-l_evsi <- calc_evsi(l_psa, wtp = 1e5, params = "pFailSurg", outcome = "nmb",
+l_evsi <- calc_evsi(l_psa, wtp = 100000, params = "pFailSurg", outcome = "nmb",
                     n = c(10, 50, 100, 200), n0 = 50, progress = FALSE)
 plot(l_evsi)
 
 \donttest{
 # several WTP thresholds and one sample size: EVSI by WTP threshold
-l_evsi_wtp <- calc_evsi(l_psa, wtp = c(5e4, 1e5, 2e5), params = "pFailSurg",
+l_evsi_wtp <- calc_evsi(l_psa, wtp = c(50000, 100000, 200000), params = "pFailSurg",
                         outcome = "nmb", n = 100, n0 = 50, progress = FALSE)
 plot(l_evsi_wtp)
 }

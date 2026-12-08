@@ -72,7 +72,7 @@ l_dsa <- create_dsa_oneway(parameters = df_params,
 l_dsa
 
 # one-way sensitivity analysis of the net monetary benefit at a WTP of 50,000
-df_owsa <- owsa_from_dsa(l_dsa, outcome = "nmb", wtp = 5e4)
+df_owsa <- owsa_from_dsa(l_dsa, outcome = "nmb", wtp = 50000)
 plot(df_owsa)
 owsa_opt_strat(df_owsa)
 }

@@ -33,7 +33,7 @@ df_cdiff <- summary(psa_cdiff)
 df_icers <- calculate_icers(cost = df_cdiff$meanCost,
                             effect = df_cdiff$meanEffect,
                             strategies = df_cdiff$Strategy,
-                            wtp = 1e5)
+                            wtp = 100000)
 
 # sequential table: each strategy on the frontier against the previous one
 df_icers

@@ -28,7 +28,7 @@ psa_cancer <- make_psa_obj(cost = cancer_psa_data$cost,
                            effectiveness = cancer_psa_data$effectiveness,
                            parameters = cancer_psa_data$parameters,
                            strategies = cancer_psa_data$strategies)
-wtp <- seq(1e4, 1e5, by = 1e4)
+wtp <- seq(10000, 100000, by = 10000)
 exp_loss <- calc_exp_loss(psa_cancer, wtp)
 
 # can use head(), summary(), print(), etc.

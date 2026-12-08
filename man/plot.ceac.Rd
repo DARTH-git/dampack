@@ -79,7 +79,7 @@ l_psa <- make_psa_obj(cost = cancer_psa_data$cost,
                       effectiveness = cancer_psa_data$effectiveness,
                       parameters = cancer_psa_data$parameters,
                       strategies = cancer_psa_data$strategies)
-df_ceac <- ceac(l_psa, wtp = seq(1e4, 1e5, by = 1e4))
+df_ceac <- ceac(l_psa, wtp = seq(10000, 100000, by = 10000))
 plot(df_ceac)
 
 # without the frontier, and with fewer x-axis ticks

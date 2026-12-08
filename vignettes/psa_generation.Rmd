@@ -309,15 +309,15 @@ my_dists_params <- list(#Transition Probabilities
                         c(576, 21),
                         c(676, 19),
                         #Utilities
-                        c(1, 0.01, NA, 1),
+                        c(1,    0.01, NA, 1),
                         c(0.75, 0.02, NA, 1),
-                        c(0.5, 0.03, NA, 1),
+                        c(0.5,  0.03, NA, 1),
                         c(0.95, 0.02, NA, 1))
 
 # fix the random number seed so the PSA sample (and every result below) is reproducible
 set.seed(20261112)
 my_psa_params <- gen_psa_samp(params = my_params,
-                              dists = my_dists,
+                              dists  = my_dists,
                               parameterization_types = my_parameterization_types,
                               dists_params = my_dists_params,
                               nsamp = 100)
@@ -363,10 +363,10 @@ psa_output <- run_psa(psa_samp = my_psa_params,
 `run_psa` will return a named list containing a `psa` object for each outcome specified in the `outcomes` argument. Each `psa` object in the list is compatible with `owsa()`, `twsa()`, and their associated downstream functions described in the `psa_analysis` vignette. However, most PSA analysis functions in `dampack` rely on the clear designation of both a cost and effectiveness outcome. To create a PSA object that is compatible with these functions related to cost-effectiveness you must input the results of `run_psa` into the `make_psa_obj` function in the following manner. `make_psa_obj()` requires data.frames for `cost`, `effectiveness`, and `parameters`, and a character vector for `strategies`. The `data.frame`s containing each outcome in the list returned by `run_psa` are stored within `other_outcome`. In this example, the outcome used for `effectiveness` is named `"QALY"`, and so `psa_output$QALY$other_outcome` is supplied to the corresponding argument of `make_psa_obj`.
 
 ```{r}
-cea_psa <- make_psa_obj(cost = psa_output$Cost$other_outcome,
+cea_psa <- make_psa_obj(cost          = psa_output$Cost$other_outcome,
                         effectiveness = psa_output$QALY$other_outcome,
-                        parameters = psa_output$Cost$parameters,
-                        strategies = psa_output$Cost$strategies,
+                        parameters    = psa_output$Cost$parameters,
+                        strategies    = psa_output$Cost$strategies,
                         currency = "$")
 ```
 
@@ -378,8 +378,8 @@ cea_psa <- make_psa_obj(cost = psa_output$Cost$other_outcome,
 
 ```{r, fig.width = 7, fig.height = 5, fig.align = "center"}
 df_cea_psa_mean <- summary(cea_psa)
-calculate_icers(cost = df_cea_psa_mean$meanCost,
-                effect = df_cea_psa_mean$meanEffect,
+calculate_icers(cost       = df_cea_psa_mean$meanCost,
+                effect     = df_cea_psa_mean$meanEffect,
                 strategies = df_cea_psa_mean$Strategy)
 plot(cea_psa)
 ceac_cea_psa <- ceac(wtp = seq(0, 200000, by = 10000), psa = cea_psa)

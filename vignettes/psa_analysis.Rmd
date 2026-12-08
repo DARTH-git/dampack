@@ -94,46 +94,42 @@ head(cancer_psa_data$parameters)
 We will now construct a `psa` object from this example data. We do so using the `make_psa_obj` function.
 
 ```{r}
-psa_cancer <- make_psa_obj(cost = cancer_psa_data$cost,
+l_psa_cancer <- make_psa_obj(cost = cancer_psa_data$cost,
                         effectiveness = cancer_psa_data$effectiveness,
                         parameters = cancer_psa_data$parameters,
                         strategies = cancer_psa_data$strategies,
                         currency = "$")
-str(psa_cancer)
+str(l_psa_cancer)
 ```
 
-`psa_cancer` is a `psa` object, which is structured as a list with its own specialized functionality for visualization and analysis. 
+`l_psa_cancer` is a `psa` object, which is structured as a list with its own specialized functionality for visualization and analysis. The "l_psa" prefix is included, following DARTH naming conventions (@NeedforChange2019), to indicate that this object behaves as both a list and `psa` data object.
 
 A user can plot a `psa` object, which generates a ggplot showing the cost vs. effectiveness scatter plot of PSA samples, color-coded by strategy. Input options for plotting `psa` objects can be displayed by typing `?plot.psa` in the console. Each point in the plot represents the the cost and effectiveness of a specific strategy for a single sample of the PSA. The ellipses (shown by default) helps to visualize the clustering of PSA samples under each strategy on the cost-effectiveness plane.
 
 ```{r, fig.width = 7, fig.height = 5, fig.align = "center"}
-plot(psa_cancer) + 
-  ggtitle("CE - scatter plot")
+plot(l_psa_cancer)
 ```
 
 One can also visualize a scatter plot of cost and effectiveness outcomes for each strategy incremental to a reference strategy by passing the name of the reference strategy to the `ref_str` argument. The strategy name must exactly match the spelling and case of the strategy names within the `psa` object. Below, we use the chemotherapy strategy (named "Chemo" within the `psa` object) as the reference. Presenting the outcomes for the remaining strategies in reference to the chemotherapy strategy, we can clearly see that cost-effectiveness outcomes for the radiation and surgery treatments generally fall in the southwest quadrant, meaning that these strategies tend to cost less but also achieve lower health benefits than the chemotherapy strategy.
 
 ```{r, fig.width = 7, fig.height = 5, fig.align = "center"}
-plot(psa_cancer, ref_str = "Chemo") + # Selects the "Chemo" strategy as reference 
-ggtitle("CE - scatter plot with a reference being Chemo")
+plot(l_psa_cancer, ref_str = "Chemo") # Selects the "Chemo" strategy as reference 
 ```
 
-When you call `summary()` on a `psa` object, a data.frame is returned that displays the mean cost and mean effect across all of the PSA samples for each strategy. If `calc_sds` is set to `TRUE`, then the standard deviations for these outcomes are displayed as well.
+When you call `summary()` on a `psa` object, a data frame is returned that displays the mean cost and mean effect across all of the PSA samples for each strategy. If `calc_sds` is set to `TRUE`, then the standard deviations for these outcomes are displayed as well.
 
 ```{r}
-psa_sum <- summary(psa_cancer,
-                   calc_sds = TRUE)
-psa_sum
+df_psa_sum <- summary(l_psa_cancer,
+                      calc_sds = TRUE)
+df_psa_sum
 ```
 
-Mean cost and effectiveness outcomes from a PSA can be analyzed incrementally using the `calculate_icers` function. For a more detailed explanation of incremental cost-effectiveness analysis, please see the `basic_cea` vignette.
+An incremental cost-effectiveness analysis, based on the mean costs and effectiveness outcomes of each strategy, can be applied directly to the `psa` object using the `calculate_icers_psa()` function. This generates an `icers` object that summarized cost-effectiveness results and plots strategies on the cost-effectiveness plane with the `plot()` function. In this example we see that Surgery is weakly dominated by Radiotherapy and Chemotherapy. The incremental cost-effectiveness ratio of moving from Radiotherapy (the least expensive, least beneficial strategy) to Chemotherapy is \$38,429 per additional QALY gained. For a more detailed explanation of incremental cost-effectiveness analysis, please see `vignette("basic_cea", package = "dampack")`.
 
 ```{r, fig.width = 7, fig.height = 5, fig.align = "center"}
-icers_cancer <- calculate_icers(cost = psa_sum$meanCost,
-                         effect = psa_sum$meanEffect,
-                         strategies = psa_sum$Strategy)
-
-plot(icers_cancer, label = "all")  # title can be added with +ggtitle("text title")
+df_icers_cancer <- calculate_icers_psa(l_psa_cancer)
+plot(df_icers_cancer, label = "all")
+df_icers_cancer
 ```
 
 ## Cost-effectiveness Acceptability Curve

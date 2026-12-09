@@ -144,25 +144,20 @@ df_icers_cancer
 
 Results of a PSA are often displayed as a cost-effectiveness acceptability curve (CEAC), which plots the probability that each strategy is cost-effective as a function of willingness-to-pay (WTP). The CEAC translates the parameter uncertainty into decision uncertainty, showing how confident a decision maker might be that at a given strategy is cost-effective. The probability of being cost-effective is calculated as the proportion of PSA samples for which a given strategy achieves the greatest health benefit at a cost per unit of health gained less than the WTP or, equivalently, the strategy that maximizes net monetary benefit (NMB) at that WTP. At a given WTP $\lambda$, a strategy $i$ with effectiveness $E_i$ and costs $C_i$ has a $NMB_i = \lambda * E_i - C_i$. 
 
-The `ceac()` function takes as inputs a `psa` object and a numeric vector of WTP values to create a `ceac` object, which is structured as a data frame with its own specialized functionality for visualization and analysis. For each value in the `WTP` and `Strategy` columns, the `Proportion` column of the `ceac` object is the proportion of PSA samples in which that particular strategy had the maximum benefit at the corresponding WTP. The `On_Frontier` column indicates whether a strategy was on the cost-effectiveness acceptability frontier at the corresponding WTP. A strategy is on the cost-effectiveness acceptability frontier if it maximizes expected benefit averaged across all samples of the PSA at the WTP being considered. It is common for the strategy with the highest probability of being cost-effective to also be on the CEAC frontier, but this need not always be the case as these are two fundamentally different metrics. Using the `summary()` function on a `ceac` object yields a data frame that reports the strategies that are on the cost-effectiveness acceptability frontier along with the ranges of WTP values for which these optimal strategies are most cost-effective.
+The `ceac()` function takes as inputs a `psa` object and a numeric vector of WTP values to create a `ceac` object, which is structured as a data frame with its own specialized functionality for visualization and analysis. For each value in the `WTP` and `Strategy` columns, the `Proportion` column of the `ceac` object is the proportion of PSA samples in which that particular strategy had the maximum benefit at the corresponding WTP. The `On_Frontier` column indicates whether a strategy was on the cost-effectiveness acceptability frontier at the corresponding WTP. A strategy is on the cost-effectiveness acceptability frontier if it maximizes expected benefit averaged across all samples of the PSA at the WTP being considered. It is common for the strategy with the highest probability of being cost-effective to also be on the CEAC frontier, but this need not always be the case as these are two fundamentally different metrics. Applying the `plot()` function to a `ceac` object generates a standard cost-effectiveness acceptability curve plot (as a ggplot), showing the probability that each strategy is cost-effective (y-axis) as a function of WTP (x-axis). By default, the cost-effectiveness acceptability curve frontier is shown. For all plotting options, see `?plot.ceac`.
 
-
-
-A strategy's cost-effectiveness is sometimes discussed in terms of either net health benefit or net monetary benefit. To calculate a strategy's net health benefit (NHB), its cost is divided by the willingness-to-pay threshold (WTP) and subtracted from its QALYs, NHB = QALYs - cost / WTP; to calculate its net monetary benefit (NMB), its QALYs are multiplied by the WTP and its cost is subtracted, NMB = QALYs x WTP - cost. Describing strategies in terms of net health benefit or net monetary benefit is convenient because it allows one to compare the cost-effectiveness of the strategies using a single metric, but these comparisons are sometimes very sensitive to the exact WTP threshold that is used to convert QALYs to currency, or vice versa. The degree to which the choice of willingness-to-pay threshold influences the decision can be analyzed using a cost-effectiveness acceptability curve. The acceptability curves plot the relative frequency or probability that each strategy is cost-effective compared to the alternatives for varying values for society's willingness-to-pay.
+Using the `summary()` function on a `ceac` object yields a data frame that reports ranges of WTP values for strategies that are on the cost-effectiveness acceptability frontier. This can be useful to determine the specific WTP thresholds where the optimal strategy changes.
 
 ```{r}
-df_ceac_cancer <- ceac(wtp = seq(0,250000,by=50000),
-                 psa = l_psa_cancer)
-head(df_ceac_cancer)
+df_ceac_cancer <- ceac(psa = l_psa_cancer,
+                       wtp = seq(0,250000,by=25000))
+head(df_ceac_cancer) # View ceac object data frame
+
+plot(df_ceac_cancer) # Generate standard CEAC plot
 
 summary(df_ceac_cancer)
 ```
-
-Plotting a `ceac` object creates the standard cost-effectiveness acceptability curve plot, showing the probability that each strategy is cost-effective (y-axis) as a function of WTP (x-axis). By default, the cost-effectiveness acceptability curve frontier is shown. For all plotting options, see `?plot.ceac`.
-
-```{r, fig.width = 7, fig.height = 5, fig.align = "center"}
-plot(ceac_cancer)
-```
+In this example, we see that Radiotherapy is both the strategy with the highest probability of being cost-effective and the optimal strategy on average (indicated by being on the CEAC frontier) for lower WTP (less than \$40,000 per QALY gained). Around WTPs of \$40,000 to \$50,000 per QALY gained the probability that Chemotherapy and Surgery are cost-effective is about tied, surpasing the probability that Radiotherapy is cost-effective. Beyond at WTP of \$50,000 per QALY gained, Chemotherapy emerges as both the strategy with the highest probability of being cost-effective and the optimal strategy on average (being on the CEAC frontier). The points on the CEAC corresponds to the WTP values passed to the `ceac()` function; for greater granularity, pass a vector of WTP values with a smaller step size.
 
 ## Expected Loss Curve
 
@@ -170,13 +165,13 @@ Alternatively, the degree to which cost-effectiveness varies with respect to the
 
 Alarid-Escudero F, Enns EA, Kuntz KM, Michaud TL, Jalal H. "Time Traveling Is Just Too Dangerous" But Some Methods Are Worth Revisiting: The Advantages of Expected Loss Curves Over Cost-Effectiveness Acceptability Curves and Frontier. Value Health. 2019;22(5):611-618.
 
+An ELC can be created with the `calc_exp_loss()` function, which takes as inputs a `psa` object and numeric vector of WTP values. The resulting output is an `exp_loss` object, which is structured as a data frame with its own specialized functionality for visualization and analysis. For each value in its `WTP` and `Strategy` columns, the `Expected_Loss` column reports the expected loss (in terms of NMB) and the `On_Frontier` column reports whether the strategy is on the frontier (achieves the minimum expected loss) at that WTP value. Applying the `plot()` function to an `exp_loss` object generates a standard ELC plot (as a ggplot).
+
 ```{r, fig.width = 7, fig.height = 5, fig.align = "center"}
-elc_cancer <- calc_exp_loss(wtp = seq(0,250000,by=50000),
-                    psa = l_psa_cancer)
-head(elc_cancer)
-plot(elc_cancer,
-     n_x_ticks = 8,
-     n_y_ticks = 6)
+df_exp_loss_cancer <- calc_exp_loss(psa = l_psa_cancer,
+                               wtp = seq(0,250000,by=50000))
+head(df_exp_loss_cancer)
+plot(df_exp_loss_cancer)
 ```
 
 ## One-way Sensitivity Analysis

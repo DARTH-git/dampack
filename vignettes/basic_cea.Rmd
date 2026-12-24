@@ -144,6 +144,8 @@ Applying `plot()` to a `ce_ref` object plots strategies according to their costs
 plot(ce_ref_hiv)
 ```
 
+For a dedicated two-treatment pharmaceutical example, including a probabilistic comparison against standard of care, see the [reference-strategy vignette](reference_cea.html), or run `vignette("reference_cea", package = "dampack")` in R.
+
 ***
 ***
 

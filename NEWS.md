@@ -19,6 +19,7 @@
 - Added a package overview help page, `?dampack` (#150).
 - New "Get started" vignette, `vignette("dampack")`: a five-minute tour from a PSA to ICERs, CEACs, expected loss curves, and the EVPI. The pkgdown site lists the other vignettes in reading order (#216).
 - The deterministic sensitivity analysis vignette (`vignette("dsa_generation")`) shows a tornado diagram of the one-way analysis with `owsa_tornado()`, comparing two strategies with `select_str`, and explains how to read it (#185).
+- The deterministic sensitivity analysis vignette (`vignette("dsa_generation")`) adds a section showing how to wrap plain data frames with `create_dsa_oneway()` and `create_dsa_twoway()`, convert them with `owsa_from_dsa()` and `twsa_from_dsa()`, and plot them with `plot()`, `owsa_tornado()`, and `owsa_opt_strat()` (#220).
 
 ## Superseded
 

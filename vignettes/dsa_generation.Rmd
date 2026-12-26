@@ -362,3 +362,88 @@ my_twsa_NMB <- l_twsa_det$twsa_NMB
 # plot optimal strategy (max NMB) as a function of the two parameters varied in the two-way DSA
 plot(my_twsa_NMB)
 ```
+
+## Visualizing DSA results produced outside dampack
+
+A computationally heavy model or a parallelized run often executes outside `dampack`, such as on a cluster or in another program. You can still visualize those sensitivity analyses in `dampack` from your saved inputs and outputs. The constructors `create_dsa_oneway()` and `create_dsa_twoway()` wrap plain data frames of model parameters and outcomes into DSA objects that `owsa_from_dsa()` and `twsa_from_dsa()` convert into `owsa` and `twsa` objects for plotting.
+
+### One-way DSA from plain data frames
+
+`create_dsa_oneway()` expects `parameters`, `cost` or `effectiveness` (or `other_outcome`), and `strategies`. The `parameters` argument is a two-column data frame with one row per model run. Its first column holds the name of the parameter being varied, and its second column holds that parameter's value while all other parameters remain at their base-case values. The `cost`, `effectiveness`, and `other_outcome` arguments are data frames with the same number of rows in the same order as `parameters` and one column per strategy in the order given by `strategies`. Column names in the outcome data frames can be arbitrary because `create_dsa_oneway()` replaces them with `strategies`.
+
+The example below builds a plain data frame `df_owsa_raw` by hand for two strategies, `"Standard"` and `"New"`. Under `"Standard"`, a treatment failure costs 20,000 and reduces effectiveness from 10 QALYs by 2 QALYs. Under `"New"`, a treatment failure costs 10,000 and reduces effectiveness from 10 QALYs by 1 QALY, and treatment adds cost `c_trt`. Each parameter varies across five values while the other stays at its base case (`p_fail = 0.3` and `c_trt = 15000`).
+
+```{r}
+v_p_fail <- seq(0.1, 0.5, length.out = 5)
+v_c_trt <- seq(5000, 25000, length.out = 5)
+
+df_owsa_raw <- data.frame(
+  parameter = rep(c("p_fail", "c_trt"), each = 5),
+  paramval = c(v_p_fail, v_c_trt),
+  cost_Standard = 20000 * c(v_p_fail, rep(0.3, 5)),
+  cost_New = c(rep(15000, 5), v_c_trt) + 10000 * c(v_p_fail, rep(0.3, 5)),
+  qaly_Standard = 10 - 2 * c(v_p_fail, rep(0.3, 5)),
+  qaly_New = 10 - c(v_p_fail, rep(0.3, 5))
+)
+df_owsa_raw
+```
+
+Next, pass the parameter columns and strategy outcome columns from `df_owsa_raw` to `create_dsa_oneway()`. Keeping `cost` and `effectiveness` separate lets `owsa_from_dsa()` compute net monetary benefit (`"nmb"`), net health benefit (`"nhb"`), or loss outcomes at any willingness-to-pay threshold `wtp`. If your external model produced a single precomputed outcome, pass that data frame to `other_outcome` and call `owsa_from_dsa(dsa_ow, outcome = "eff")`.
+
+```{r}
+dsa_ow <- create_dsa_oneway(
+  parameters = df_owsa_raw[, c("parameter", "paramval")],
+  effectiveness = df_owsa_raw[, c("qaly_Standard", "qaly_New")],
+  strategies = c("Standard", "New"),
+  cost = df_owsa_raw[, c("cost_Standard", "cost_New")]
+)
+
+df_owsa <- owsa_from_dsa(dsa_ow, outcome = "nmb", wtp = 50000)
+```
+
+With the `owsa` object `df_owsa`, all three one-way DSA plots run directly. Below, `plot()` draws the expected NMB curves with vertical lines at the base-case parameter values, `owsa_tornado()` shows the incremental NMB of `"New"` compared with `"Standard"`, and `owsa_opt_strat()` marks the parameter ranges where each strategy maximizes NMB.
+
+```{r}
+plot(df_owsa,
+     n_x_ticks = 3,
+     basecase = list(p_fail = 0.3, c_trt = 15000)) +
+  ylab("Expected NMB ($)") +
+  theme(panel.spacing = unit(1.2, "lines"))
+
+owsa_tornado(df_owsa,
+             select_str = c("Standard", "New"),
+             outcome_name = "NMB")
+
+owsa_opt_strat(df_owsa,
+               n_x_ticks = 5)
+```
+
+### Two-way DSA from plain data frames
+
+`create_dsa_twoway()` expects a `parameters` data frame with two columns, one for each varied parameter, named after those parameters. Each row corresponds to one combination of parameter values. The `cost`, `effectiveness`, and `other_outcome` arguments follow the same layout as in `create_dsa_oneway()`, with one row per row of `parameters` and one column per strategy in the order of `strategies`.
+
+The example below evaluates the same two strategies over a 5 x 5 grid stored in a plain data frame `df_twsa_raw`, wraps it with `create_dsa_twoway()`, converts it with `twsa_from_dsa()`, and plots the optimal strategy across the parameter grid with `plot()`.
+
+```{r}
+df_twsa_raw <- expand.grid(
+  p_fail = seq(0.1, 0.5, length.out = 5),
+  c_trt = seq(5000, 25000, length.out = 5)
+)
+df_twsa_raw$cost_Standard <- 20000 * df_twsa_raw$p_fail
+df_twsa_raw$cost_New <- df_twsa_raw$c_trt + 10000 * df_twsa_raw$p_fail
+df_twsa_raw$qaly_Standard <- 10 - 2 * df_twsa_raw$p_fail
+df_twsa_raw$qaly_New <- 10 - df_twsa_raw$p_fail
+head(df_twsa_raw)
+
+dsa_tw <- create_dsa_twoway(
+  parameters = df_twsa_raw[, c("p_fail", "c_trt")],
+  effectiveness = df_twsa_raw[, c("qaly_Standard", "qaly_New")],
+  strategies = c("Standard", "New"),
+  cost = df_twsa_raw[, c("cost_Standard", "cost_New")]
+)
+
+df_twsa <- twsa_from_dsa(dsa_tw, outcome = "nmb", wtp = 50000)
+
+plot(df_twsa,
+     basecase = list(p_fail = 0.3, c_trt = 15000))
+```

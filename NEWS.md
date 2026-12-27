@@ -18,6 +18,7 @@
 - Added `df_example_psa_elc`, a de-identified six-strategy PSA sample whose cost-effectiveness frontier switches optimal strategy three times. It is useful for exercising CEAC and expected loss curve functions, which behave differently when the frontier switches more than once (#180).
 - Added a package overview help page, `?dampack` (#150).
 - New "Get started" vignette, `vignette("dampack")`: a five-minute tour from a PSA to ICERs, CEACs, expected loss curves, and the EVPI. The pkgdown site lists the other vignettes in reading order (#216).
+- New vignette (`vignette("reference_cea")`) demonstrates base-case and probabilistic cost-effectiveness comparisons with a specified reference strategy using a two-treatment pharmaceutical example (#291).
 - The deterministic sensitivity analysis vignette (`vignette("dsa_generation")`) shows a tornado diagram of the one-way analysis with `owsa_tornado()`, comparing two strategies with `select_str`, and explains how to read it (#185).
 
 ## Superseded

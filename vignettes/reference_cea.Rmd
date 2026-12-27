@@ -1,0 +1,218 @@
+---
+title: "Cost-effectiveness comparisons with a reference strategy"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+bibliography: references.bib
+vignette: >
+  %\VignetteIndexEntry{Cost-effectiveness comparisons with a reference strategy}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5,
+  fig.align = "center",
+  dev = if (requireNamespace("ragg", quietly = TRUE)) "ragg_png" else "png"
+)
+```
+
+By the end of this vignette, you will be able to:
+
+- compare a new pharmaceutical treatment with a specified standard of care;
+- interpret incremental costs, quality-adjusted life-years (QALYs), and net monetary benefit;
+- visualize the comparison on the incremental cost-effectiveness plane;
+- summarize uncertainty in a reference-strategy comparison using probabilistic sensitivity analysis (PSA).
+
+# When to use a reference strategy
+
+A pairwise comparison is useful when the decision is whether a new treatment should replace a specific comparator, such as the current standard of care. Define that comparator before examining the results. With only two relevant strategies, the pairwise comparison and the fully incremental analysis address the same decision, although they may express the increments in different directions.
+
+If more than two mutually exclusive strategies are relevant, comparison with a common reference is not sufficient to establish the cost-effectiveness frontier. Health technology assessment guidance in Canada, the United Kingdom, and the Netherlands calls for fully incremental analysis, removing dominated and extendedly dominated strategies before calculating successive ICERs [@cadth2017; @nice2022; @zin2024]. Use `calculate_icers()` or `calculate_icers_psa()` for that analysis. NICE also permits justified pairwise comparisons, for example when a new technology is expected to replace a particular comparator. See the [basic CEA vignette](basic_cea.html) for the fully incremental approach.
+
+# Example: a new pharmaceutical treatment
+
+Consider a hypothetical new treatment that would replace standard of care for a defined patient population. A simple decision tree has two possible outcomes under either treatment: response and no response. Responders accrue 2.5 QALYs and $20,000 in medical costs; non-responders accrue 1.5 QALYs and $40,000 in medical costs. The new treatment has an acquisition cost premium of $18,000 per patient relative to standard of care, regardless of response. The response probabilities are 0.50 under standard of care and 0.80 under the new treatment.
+
+For simplicity, these are assumed present-value totals per patient over the same three-year horizon from a healthcare payer perspective. The conditional cost totals include standard-of-care acquisition costs and other medical care. When evaluating the new treatment, we add only the incremental acquisition premium, assuming other conditional costs and QALYs are unchanged. The inputs, distributions, and willingness-to-pay threshold are illustrative, not estimates for a particular drug or jurisdiction.
+
+## Deterministic comparison
+
+The expected cost and QALYs under each treatment are the probability-weighted averages of the two outcomes. We use the two response probabilities and add the acquisition premium once for the new treatment.
+
+```{r base-case}
+library(dampack)
+
+v_strategies <- c("Standard of care", "New treatment")
+wtp <- 50000
+v_p_response <- c(0.50, 0.80)
+c_response <- 20000
+c_no_response <- 40000
+q_response <- 2.5
+q_no_response <- 1.5
+c_premium <- 18000
+
+v_cost <- v_p_response * c_response +
+  (1 - v_p_response) * c_no_response + c(0, c_premium)
+v_qaly <- v_p_response * q_response +
+  (1 - v_p_response) * q_no_response
+
+df_ref <- calculate_ce_ref(cost = v_cost,
+                           effect = v_qaly,
+                           strategies = v_strategies,
+                           ref_str = "Standard of care",
+                           wtp = wtp)
+df_ref
+```
+
+Let $\Delta C = C_{\mathrm{new}} - C_{\mathrm{ref}}$ and $\Delta E = E_{\mathrm{new}} - E_{\mathrm{ref}}$. The new treatment costs $12,000 more and gains 0.30 QALYs, so its cost-effectiveness ratio (CER) against standard of care is $\Delta C / \Delta E = 40,000$ dollars per QALY. In this two-strategy example, that is also the ICER.
+
+At a willingness-to-pay threshold of $\lambda = 50,000$ dollars per QALY, the incremental net monetary benefit (INMB) is
+
+$$\Delta\mathrm{NMB} = \lambda \Delta E - \Delta C = 50,000 \times 0.30 - 12,000 = 3,000.$$
+
+A positive INMB favors the new treatment over standard of care at this threshold. A negative INMB favors standard of care; zero means the two have equal net monetary benefit.
+
+## Changing the reference
+
+For this two-strategy example, the sequential ICER agrees with the CER against standard of care.
+
+```{r sequential-comparison}
+df_icers <- calculate_icers(cost = v_cost, effect = v_qaly,
+                            strategies = v_strategies)
+df_icers$ICER[df_icers$Strategy == "New treatment"]
+```
+
+Reversing the reference reverses both increments and the INMB. The ratio remains positive, but now represents cost savings per QALY forgone rather than extra cost per QALY gained.
+
+```{r reverse-reference}
+df_reverse <- calculate_ce_ref(cost = v_cost,
+                               effect = v_qaly,
+                               strategies = v_strategies,
+                               ref_str = "New treatment",
+                               wtp = wtp)
+as.data.frame(df_reverse)[, c("Strategy", "Inc_Cost", "Inc_Effect", "CER", "Inc_NMB")]
+```
+
+The standard of care is less costly and less effective compared with the new treatment, and its negative INMB means it is not preferred at this threshold. The economic preference is unchanged by reversing the reference.
+
+## Plotting the comparison
+
+The reference appears as a diamond at the origin, and the new treatment is plotted at its incremental QALYs and costs. The line from the origin to the new treatment has the slope of its CER. A dotted willingness-to-pay line has slope `wtp`; points below it have positive INMB against the reference.
+
+```{r base-plane, fig.alt="Standard of care at the origin; new treatment at 0.30 additional QALYs and 12,000 dollars additional cost, below the 50,000 dollars per QALY threshold line."}
+plot(df_ref, wtp = wtp, lines = TRUE)
+```
+
+Use `lines = FALSE` to omit the segment connecting the reference and the comparison, or specify `wtp = NULL` in the plot call to omit the threshold line. Changing the plot's threshold does not recalculate the net benefit columns in `df_ref`; rerun `calculate_ce_ref()` with the new threshold if you need those values.
+
+```{r base-plane-options, eval = FALSE}
+plot(df_ref, lines = FALSE)
+plot(df_ref, wtp = NULL)
+```
+
+# Probabilistic sensitivity analysis
+
+The previous example uses fixed input values. To represent parameter uncertainty, we draw each treatment's response probability from a beta distribution and the acquisition premium from a gamma distribution. The distributions have means equal to the base-case inputs. For illustration, the three uncertain parameters are sampled independently; a real analysis should account for dependencies supported by its evidence. The outcome-specific costs and QALYs are held fixed and shared between strategies. In each simulation, the same response probability is used for both cost and effectiveness of its strategy, and the two strategies are evaluated within the same draw.
+
+```{r psa-data}
+set.seed(291)
+n_sim <- 2000
+
+df_params <- data.frame(
+  p_ref = rbeta(n_sim, shape1 = 20, shape2 = 20),
+  p_new = rbeta(n_sim, shape1 = 32, shape2 = 8),
+  c_premium = rgamma(n_sim, shape = 9, scale = 2000)
+)
+
+df_cost <- data.frame(
+  ref = df_params$p_ref * c_response +
+    (1 - df_params$p_ref) * c_no_response,
+  new = df_params$p_new * c_response +
+    (1 - df_params$p_new) * c_no_response + df_params$c_premium
+)
+df_qaly <- data.frame(
+  ref = df_params$p_ref * q_response +
+    (1 - df_params$p_ref) * q_no_response,
+  new = df_params$p_new * q_response +
+    (1 - df_params$p_new) * q_no_response
+)
+
+l_psa <- make_psa_obj(cost = df_cost,
+                      effectiveness = df_qaly,
+                      parameters = df_params,
+                      strategies = v_strategies,
+                      currency = "$")
+```
+
+Rows of the cost, effectiveness, and parameter data frames correspond to the same PSA simulation. The strategy columns are in the same order as `v_strategies`. Do not independently sort or reshape the cost and effectiveness results before creating the PSA object: the paired differences would no longer represent the same parameter draw.
+
+## Summarize and compare
+
+Use `summary()` with `ref_str` to obtain mean costs and effectiveness alongside the mean increments. With `calc_sds = TRUE`, the summary additionally reports the standard deviations of the paired differences.
+
+```{r psa-summary}
+summary(l_psa, ref_str = "Standard of care", calc_sds = TRUE)
+```
+
+For the reference comparison including uncertainty, use `calculate_ce_ref_psa()` with `uncertainty = TRUE`. Its point estimates use the mean cost and effectiveness of each strategy, so the reported CER is a ratio of mean increments, not the average of individual simulation ratios.
+
+```{r psa-comparison}
+df_ref_psa <- calculate_ce_ref_psa(l_psa,
+                                   ref_str = "Standard of care",
+                                   wtp = wtp,
+                                   uncertainty = TRUE)
+df_new <- df_ref_psa[df_ref_psa$Strategy == "New treatment", ]
+df_intervals <- data.frame(
+  Outcome = c("Incremental cost (dollars)", "Incremental effect (QALYs)", "INMB (dollars)"),
+  Mean = c(df_new$Inc_Cost, df_new$Inc_Effect, df_new$Inc_NMB),
+  Lower = c(df_new$Lower_95_Inc_Cost, df_new$Lower_95_Inc_Effect, df_new$Lower_95_Inc_NMB),
+  Upper = c(df_new$Upper_95_Inc_Cost, df_new$Upper_95_Inc_Effect, df_new$Upper_95_Inc_NMB)
+)
+knitr::kable(df_intervals, digits = 2,
+             col.names = c("Outcome", "Mean", "2.5th percentile", "97.5th percentile"))
+```
+
+The lower and upper limits are the empirical 2.5th and 97.5th percentiles of the *paired increments* across PSA draws. They describe uncertainty under the assumed parameter distributions, not confidence intervals for the Monte Carlo mean. The ratio of mean increments is `r formatC(df_new$CER, format = "f", digits = 0, big.mark = ",")` dollars per QALY.
+
+## Interpret quadrant shares and the probability of cost-effectiveness
+
+The incremental cost-effectiveness plane distinguishes four cases. The horizontal axis represents incremental QALYs and the vertical axis represents incremental costs. The quadrant proportions are returned by `calculate_ce_ref_psa()` when `uncertainty = TRUE`.
+
+```{r psa-quadrants}
+df_quadrants <- data.frame(
+  Quadrant = c("NE", "SE", "SW", "NW"),
+  Interpretation = c("More effective, more costly",
+                     "More effective, no more costly",
+                     "No more effective, no more costly",
+                     "No more effective, more costly"),
+  Share = c(df_new$Prop_NE, df_new$Prop_SE, df_new$Prop_SW, df_new$Prop_NW)
+)
+knitr::kable(df_quadrants, digits = 4)
+```
+
+For points away from the axes, SE indicates dominance of the new treatment and NW indicates that the reference dominates. In NE, a gain in QALYs comes at additional cost; in SW, a reduction in QALYs comes with cost savings. Whether these trade-offs favor the new treatment depends on the threshold. The package includes zero cost or effect differences in the non-positive half of the corresponding axis, so quadrant shares alone are not a definitive classification of ties.
+
+```{r psa-probability}
+df_new$Prop_CE
+```
+
+The `Prop_CE` value is the fraction of paired PSA draws with strictly positive INMB at the specified threshold. This is distinct from the fraction of draws in the dominance quadrant. It is also distinct from the expected INMB, which is the criterion for preferring one strategy to another under expected net benefit. With more than two strategies, a probability of being cost-effective against one reference is not necessarily the probability of being optimal among all strategies.
+
+In this simulated example, `r sprintf("%.2f%%", 100 * df_new$Prop_NE)` of draws are in the northeast quadrant, but only `r sprintf("%.1f%%", 100 * df_new$Prop_CE)` have positive INMB. The positive mean INMB (`r formatC(df_new$Inc_NMB, format = "f", digits = 0, big.mark = ",")` dollars per patient) favors the new treatment at the chosen threshold, while the interval spanning zero indicates that incremental net gains and losses are both plausible under the assumed distributions. In an applied analysis, choose the simulation count based on the required Monte Carlo precision.
+
+```{r psa-plane, fig.alt="Scatter of 2,000 paired incremental cost and QALY draws. Most are northeast of the reference; the points fall on both sides of the willingness-to-pay line."}
+plot(l_psa, ref_str = "Standard of care", wtp = wtp, ellipse = FALSE, alpha = 0.55) +
+  ggplot2::labs(x = "Incremental Effect (QALYs)")
+```
+
+Each point represents the difference between the two strategies for one parameter draw; the reference is at the origin. Points below the dotted willingness-to-pay line have strictly positive INMB. The larger center point represents the mean incremental outcome. In this example, if the new treatment produces fewer QALYs, it also costs more because its acquisition premium is positive and non-response has higher medical costs; there should therefore be no draws in the SW quadrant.
+
+# Further reading
+
+For a fully incremental comparison of all relevant mutually exclusive strategies, see the [basic CEA vignette](basic_cea.html). For further analyses of parameter uncertainty, including cost-effectiveness acceptability curves, see the [PSA analysis vignette](psa_analysis.html).
+
+# References
